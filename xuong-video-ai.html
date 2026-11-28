@@ -119,6 +119,33 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .thumbs .t img,.thumbs .t video{width:100%;height:100%;object-fit:cover;display:block}
 .thumbs .t button{position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff;cursor:pointer;font-size:13px;line-height:1}
 
+/* motion effects */
+.fxbox{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line2)}
+.fxbox .chk span b{color:var(--ink)}
+.fxbox .chk{align-items:flex-start;padding-top:10px}
+.fxbox .chk input{margin-top:2px}
+/* local media picker */
+.pickers{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.pickers .btn{flex:1 1 150px}
+.drop b{display:block;color:var(--ink);font-size:14px;margin-bottom:3px}
+.drop:focus-visible{outline:2px solid var(--info);outline-offset:2px}
+.lprog{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:12.5px;color:var(--mute)}
+.lprog .bar{flex:0 0 110px}
+.lprog span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:10px}
+.lgrid:empty{display:none}
+.lt{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#000;border:1px solid var(--line2)}
+.lt img{width:100%;height:100%;object-fit:cover;display:block}
+.lt .no{position:absolute;left:5px;top:5px;min-width:22px;height:22px;padding:0 6px;border-radius:7px;background:rgba(0,0,0,.74);font-size:11.5px;font-weight:800;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.lt .bot{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:2px;padding:3px;background:linear-gradient(transparent,rgba(0,0,0,.82))}
+.lt .bot span{flex:1;text-align:center;font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:clip;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #000}
+.lt button{width:28px;height:28px;border-radius:7px;border:0;background:rgba(0,0,0,.6);color:#fff;cursor:pointer;display:grid;place-items:center;padding:0;flex:none}
+.lt button:hover{background:var(--rec)}
+.lt button svg{width:15px;height:15px}
+.lt [data-rm]{position:absolute;right:4px;top:4px}
+.lt:first-child [data-mv="-1"],.lt:last-child [data-mv="1"]{visibility:hidden}
+@media(max-width:600px){.pickers .btn{white-space:normal;line-height:1.2;text-align:center}}
+
 /* ---------- monitor ---------- */
 .monitor{background:linear-gradient(180deg,#15171c,#0f1014);border:1px solid var(--line);border-radius:18px;padding:14px}
 .mon-h{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:13px;color:var(--mute)}
@@ -246,6 +273,11 @@ table.q td.st{white-space:nowrap}
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.8"/><path d="M21 16l-5-5-9 9"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
 </svg>
 
 <header class="top">
@@ -321,21 +353,39 @@ table.q td.st{white-space:nowrap}
    <details class="card">
     <summary><span class="step">2</span><div><h2>Hình ảnh &amp; dựng cảnh</h2><div class="sub" id="sumVideo">Nguồn, khung hình, thời lượng mỗi clip, chuyển cảnh</div></div><svg class="i chev"><use href="#i-chev"/></svg></summary>
     <div class="card-b">
-     <div class="f mt"><span class="lbl">Nguồn video / ảnh</span>
+     <div class="f mt" id="localBox"><span class="lbl">Ảnh &amp; video của bạn — từ điện thoại hoặc máy tính <output id="localStat"></output></span>
+      <div class="pickers">
+       <button class="btn" id="pickGallery" type="button"><svg class="i"><use href="#i-image"/></svg><span id="pickGalleryTxt">Chọn ảnh / video</span></button>
+       <button class="btn" id="pickCamera" type="button"><svg class="i"><use href="#i-camera"/></svg>Quay / chụp ngay</button>
+       <button class="btn" id="pickFolder" type="button"><svg class="i"><use href="#i-folder"/></svg>Chọn cả thư mục</button>
+      </div>
+      <div class="drop" id="dropLocal" role="button" tabindex="0"><b id="dropLocalTitle">Kéo thả ảnh, video hoặc cả thư mục vào đây</b><span class="hint">JPG · PNG · WEBP · HEIC · GIF · MP4 · MOV · WEBM · M4V<span id="dropLocalExtra"> — dán ảnh bằng Ctrl/⌘+V; thả tệp nhạc sẽ thành nhạc nền, tệp .txt thành kịch bản</span></span></div>
+      <input type="file" id="fileLocal" accept="image/*,video/*" multiple class="hide">
+      <input type="file" id="fileCamera" accept="image/*,video/*" capture="environment" class="hide">
+      <input type="file" id="fileFolder" webkitdirectory directory multiple class="hide">
+      <div class="lprog hide" id="localProg"><div class="bar"><i></i></div><span></span></div>
+      <div class="lgrid" id="localThumbs"></div>
+      <div id="localOpts" class="hide">
+       <span class="lbl" style="margin-top:12px">Cách dùng tệp của bạn</span>
+       <div class="seg" data-seg="localMode">
+        <button data-val="first">Dùng trước<small>các cảnh đầu, thiếu thì lấy nguồn dưới</small></button>
+        <button data-val="spread">Rải đều<small>xen kẽ suốt video</small></button>
+        <button data-val="only">Chỉ tệp của tôi<small>lặp lại nếu thiếu</small></button>
+       </div>
+       <label class="chk"><input type="checkbox" data-k="localFromStart"> Video của bạn phát từ đầu (không cắt đoạn ngẫu nhiên)</label>
+       <div class="row"><button class="btn sm ghost" id="localClear" type="button"><svg class="i"><use href="#i-x"/></svg>Xóa tất cả tệp</button><span class="hint">Tệp chỉ đọc trên máy bạn, không gửi lên đâu cả. Tải lại trang thì cần chọn lại.</span></div>
+      </div>
+     </div>
+     <div class="f mt"><span class="lbl">Nguồn hình tự động (dùng khi không có hoặc thiếu tệp của bạn)</span>
       <div class="seg" data-seg="source">
        <button data-val="pexels">Pexels<small>video kho</small></button>
        <button data-val="pixabay">Pixabay<small>video kho</small></button>
        <button data-val="both">Pexels + Pixabay<small>trộn</small></button>
        <button data-val="ai">Ảnh AI<small>Pollinations</small></button>
        <button data-val="aiapi">Ảnh AI API<small>OpenAI tương thích</small></button>
-       <button data-val="local">Tệp của tôi<small>chỉ tải lên</small></button>
+       <button data-val="local">Chỉ tệp của tôi<small>không lấy nguồn khác</small></button>
        <button data-val="proc">Nền động<small>offline</small></button>
       </div>
-     </div>
-     <div class="f mt"><span class="lbl">Tệp video/ảnh của bạn (ưu tiên dùng trước)</span>
-      <div class="drop" id="dropLocal">Kéo thả hoặc bấm để chọn video / ảnh<br><span class="hint">Tệp được dùng lần lượt cho các cảnh đầu, phần còn lại lấy từ nguồn đã chọn</span></div>
-      <input type="file" id="fileLocal" accept="video/*,image/*" multiple class="hide">
-      <div class="thumbs" id="localThumbs"></div>
      </div>
      <div class="f mt"><span class="lbl">Khung hình</span>
       <div class="seg" data-seg="aspect">
@@ -353,7 +403,7 @@ table.q td.st{white-space:nowrap}
        <input type="range" id="speed" data-k="speed" min="0.5" max="2" step="0.25"></div>
       <div class="f"><label for="transition">Chuyển cảnh</label>
        <select id="transition" data-k="transition">
-        <option value="none">Cắt thẳng</option><option value="fade">Mờ dần</option><option value="slide">Trượt ngang</option><option value="slideup">Trượt dọc</option><option value="zoom">Phóng to</option><option value="wipe">Quét</option><option value="circle">Vòng tròn</option><option value="random">Ngẫu nhiên</option>
+        <option value="none">Cắt thẳng</option><option value="fade">Mờ dần</option><option value="slide">Trượt ngang</option><option value="slideup">Trượt dọc</option><option value="zoom">Phóng to</option><option value="wipe">Quét</option><option value="circle">Vòng tròn</option><option value="flash">Lóe sáng</option><option value="spin">Xoay cuốn</option><option value="glitch">Nhiễu glitch</option><option value="random">Ngẫu nhiên</option>
        </select></div>
       <div class="f"><label for="transDur">Thời gian chuyển <output data-v="transDur" data-u="s"></output></label>
        <input type="range" id="transDur" data-k="transDur" min="0.2" max="1.2" step="0.1"></div>
@@ -361,10 +411,21 @@ table.q td.st{white-space:nowrap}
        <select id="fit" data-k="fit"><option value="cover">Cắt đầy khung</option><option value="blur">Vừa khung, nền mờ</option><option value="black">Vừa khung, viền đen</option></select></div>
       <div class="f"><label for="concat">Ghép cảnh</label>
        <select id="concat" data-k="concat"><option value="scene">Theo nội dung từng câu</option><option value="random">Ngẫu nhiên</option><option value="sequential">Tuần tự theo kết quả</option></select></div>
-      <div class="f"><label for="imgMotion">Ảnh tĩnh</label>
-       <select id="imgMotion" data-k="imgMotion"><option value="zoom">Zoom chậm (Ken Burns)</option><option value="static">Đứng yên</option></select></div>
       <div class="f"><label for="dim">Làm tối nền (dễ đọc chữ) <output data-v="dim" data-u="%"></output></label>
        <input type="range" id="dim" data-k="dim" min="0" max="60" step="5"></div>
+     </div>
+     <div class="fxbox">
+      <span class="lbl">Hiệu ứng chuyển động</span>
+      <div class="grid">
+       <div class="f"><label for="motion">Chuyển động máy quay</label><select id="motion" data-k="motion"></select></div>
+       <div class="f"><label for="motionStrength">Cường độ <output data-v="motionStrength" data-u="×"></output></label>
+        <input type="range" id="motionStrength" data-k="motionStrength" min="0.3" max="2" step="0.1"></div>
+       <div class="f"><label for="subjectMode">Kiểu nhân vật nổi</label><select id="subjectMode" data-k="subjectMode"></select></div>
+      </div>
+      <label class="chk"><input type="checkbox" data-k="subjectFx"> <span><b>Nhân vật nổi 2.5D</b> — AI tách người, con vật, đồ vật khỏi nền ảnh rồi cho chuyển động riêng (chạy trên máy, tải mô hình ~3 MB lần đầu; dùng với “Cắt đầy khung”)</span></label>
+      <label class="chk"><input type="checkbox" data-k="motionVideo"> Thêm chuyển động nhẹ cho cả video (không chỉ ảnh)</label>
+      <label class="chk"><input type="checkbox" data-k="beatSync"> Theo nhịp nhạc — nhún nhẹ và cắt cảnh khớp nhịp</label>
+      <div class="row"><button class="btn sm" id="btnFxPreview" type="button"><svg class="i"><use href="#i-play"/></svg>Xem thử chuyển động</button><span class="hint" id="fxNote"></span></div>
      </div>
     </div>
    </details>
@@ -633,7 +694,7 @@ table.q td.st{white-space:nowrap}
    <div><b>1. Kịch bản</b>LLM viết lời thoại theo chủ đề, ngôn ngữ, phong cách</div>
    <div><b>2. Chia cảnh</b>Mỗi câu thành một cảnh, AI chọn từ khóa hình ảnh</div>
    <div><b>3. Giọng đọc</b>Đọc từng cảnh để có mốc thời gian chính xác</div>
-   <div><b>4. Hình ảnh</b>Tìm và tải video kho / ảnh AI khớp từng câu</div>
+   <div><b>4. Hình ảnh</b>Ảnh/video của bạn, hoặc video kho / ảnh AI khớp từng câu</div>
    <div><b>5. Nhạc nền</b>Tự sáng tác hoặc nhạc của bạn, tự giảm khi có lời</div>
    <div><b>6. Dựng &amp; xuất</b>Ghép cảnh, chuyển cảnh, phụ đề, xuất MP4/WebM HD</div>
   </div>
@@ -655,6 +716,7 @@ table.q td.st{white-space:nowrap}
   <h3>Mẹo cho video đẹp</h3>
   <ul>
    <li>Chủ đề càng cụ thể, kịch bản càng hay: “3 lỗi khi pha cà phê phin” tốt hơn “cà phê”.</li>
+   <li>Dùng ảnh/video của chính bạn: mục 2 → <b>Thư viện ảnh / Tệp</b> (điện thoại) hoặc <b>Chọn cả thư mục</b>, kéo thả, dán ảnh (máy tính). Thứ tự tệp = thứ tự cảnh; bấm mũi tên trên ảnh nhỏ để đổi. Thả tệp lên một cảnh ở tab Cảnh để gán riêng cho cảnh đó.</li>
    <li>Mở tab <b>Cảnh &amp; kịch bản</b> để đổi cảnh chưa ưng ý trước khi xuất — bấm vào ảnh nhỏ để chọn clip khác.</li>
    <li>Chèn <code>[pause: 1s]</code> vào kịch bản để tạo khoảng lặng nhấn mạnh.</li>
    <li>Khung 9:16 + phụ đề “Từng cụm từ” + cỡ 72–84px là công thức phổ biến cho TikTok/Shorts.</li>
@@ -709,7 +771,7 @@ const DEFAULTS = {
   llmProvider: 'pollinations', llmModel: '', llmKey: '', llmBase: '',
   pexelsKey: '', pixabayKey: '', pollinationsKey: '', openaiKey: '', elevenKey: '', geminiKey: '', geminiTtsModel: 'gemini-2.5-flash-preview-tts',
   azureKey: '', azureRegion: 'eastus', workerUrl: '', workerSecret: '', imgBase: '', imgKey: '', imgModel: '',
-  source: 'pexels', aspect: '9:16', quality: '1080', clipDur: 4, speed: 1, transition: 'fade', transDur: 0.5, fit: 'cover', concat: 'scene', imgMotion: 'zoom', dim: 15,
+  source: 'pexels', aspect: '9:16', quality: '1080', clipDur: 4, speed: 1, transition: 'fade', transDur: 0.5, fit: 'cover', concat: 'scene', imgMotion: 'zoom', dim: 15, localMode: 'first', localFromStart: true, motion: 'auto', motionStrength: 1, motionVideo: true, subjectFx: false, subjectMode: 'auto', beatSync: true,
   ttsProvider: 'auto', voice: '', rate: 0, pitch: 0, volume: 100, scenePause: 0.25, whisper: false,
   subOn: true, subMode: 'word', subFont: 'Be Vietnam Pro', subSize: 72, subPos: 'bottom', subPosY: 72, subColor: '#ffffff', subHi: '#ffd60a', subStroke: '#000000', subStrokeW: 7, subBg: 'none', subLines: 2, subUpper: false, subWords: 3,
   musicMode: 'random', musicPreset: 'lofi', musicVol: 22, duck: true,
@@ -717,7 +779,7 @@ const DEFAULTS = {
 };
 const SKEY = 'xva.settings.v1';
 let S = { ...DEFAULTS };
-try { Object.assign(S, JSON.parse(localStorage.getItem(SKEY) || '{}')); } catch { }
+try { const saved = JSON.parse(localStorage.getItem(SKEY) || '{}'); Object.assign(S, saved); if (saved.imgMotion === 'static' && !('motion' in saved)) S.motion = 'none'; } catch { }
 let saveT = 0;
 function saveSettings() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch { } }, 200); }
 
@@ -1402,15 +1464,83 @@ async function genApiImage(prompt, ar) {
 }
 
 // ---------- loading media into usable elements ----------
+// hidden on-page pool: iOS Safari only decodes/draws videos that are attached to the document
+let VPOOL = null;
+function vpool() {
+  if (!VPOOL) { VPOOL = document.createElement('div'); VPOOL.setAttribute('aria-hidden', 'true'); VPOOL.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;overflow:hidden;opacity:0.01;pointer-events:none;z-index:-1'; document.body.appendChild(VPOOL); }
+  return VPOOL;
+}
+function releaseVideo(v) { if (!v) return; try { v.pause(); v.removeAttribute('src'); v.load(); } catch { } v.remove(); }
+function videoErrMsg(v) {
+  const c = v.error?.code;
+  if (c === 4 || c === 3) return 'trình duyệt này không giải mã được video (thường gặp với video HEVC/.MOV trên Chrome Windows — hãy mở app bằng Safari/Edge hoặc đổi sang MP4 H.264)';
+  if (c === 2) return 'lỗi mạng khi tải video';
+  return 'không đọc được video';
+}
 function loadVideoEl(url) {
   return new Promise((res, rej) => {
     const v = document.createElement('video');
-    v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'; v.loop = true; v.crossOrigin = 'anonymous';
-    const to = setTimeout(() => rej(new Error('Video tải quá lâu')), 25000);
-    v.onloadeddata = () => { clearTimeout(to); res(v); };
-    v.onerror = () => { clearTimeout(to); rej(new Error('Không giải mã được video')); };
-    v.src = url;
+    v.muted = true; v.defaultMuted = true; v.setAttribute('muted', ''); v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
+    v.preload = 'auto'; v.loop = true; if (!url.startsWith('blob:') && !url.startsWith('data:')) v.crossOrigin = 'anonymous';
+    v.style.cssText = 'width:2px;height:2px';
+    let done = false;
+    const ok = () => { if (done) return; done = true; clearTimeout(to); res(v); };
+    const fail = msg => { if (done) return; done = true; clearTimeout(to); releaseVideo(v); rej(new Error(msg)); };
+    const to = setTimeout(() => v.readyState >= 1 && v.videoWidth ? ok() : fail('video tải quá lâu'), 30000);
+    v.addEventListener('loadeddata', ok); v.addEventListener('canplay', ok);
+    // iOS ignores preload: a muted inline play() is what makes it fetch the first frames
+    v.addEventListener('loadedmetadata', () => { const p = v.play(); if (p && p.then) p.then(() => v.pause()).catch(() => { }); });
+    v.addEventListener('error', () => fail(videoErrMsg(v)));
+    vpool().appendChild(v);
+    v.src = url; try { v.load(); } catch { }
   });
+}
+// ---------- files from phone / computer ----------
+const IMG_EXT = /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif|tiff?)$/i, VID_EXT = /\.(mp4|m4v|mov|webm|mkv|3gp|ogv|avi)$/i, AUD_EXT = /\.(mp3|m4a|aac|wav|ogg|oga|flac|opus)$/i;
+function fileKind(f) {
+  const t = f.type || '', n = f.name || '';
+  if (/^image\//.test(t) || IMG_EXT.test(n)) return 'image';
+  if (/^video\//.test(t) || VID_EXT.test(n)) return 'video';
+  if (/^audio\//.test(t) || AUD_EXT.test(n)) return 'audio';
+  if (/^text\/plain/.test(t) || /\.(txt|md)$/i.test(n)) return 'text';
+  return null;
+}
+const isHeic = (b, name = '') => /hei[cf]/i.test(b.type || '') || /\.hei[cf]$/i.test(name);
+async function heicToJpeg(blob) {
+  if (!window.heic2any) await PIPER.loadScript('https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js');
+  const out = await window.heic2any({ blob, toType: 'image/jpeg', quality: 0.9 });
+  return Array.isArray(out) ? out[0] : out;
+}
+function loadImg(url) { return new Promise((res, rej) => { const img = new Image(); img.decoding = 'async'; img.onload = () => res(img); img.onerror = () => rej(new Error('ảnh lỗi')); img.src = url; }); }
+// big phone photos (12–48 MP) are slow to redraw 30×/s: shrink once on import
+async function shrinkImage(img, max = 2400) {
+  const w = img.naturalWidth, h = img.naturalHeight; if (Math.max(w, h) <= max) return null;
+  const s = max / Math.max(w, h), c = document.createElement('canvas'); c.width = Math.round(w * s); c.height = Math.round(h * s);
+  const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, c.width, c.height);
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.92)); return blob;
+}
+// read dropped folders recursively (entries must be taken synchronously in the drop event)
+async function filesFromEntries(entries) {
+  const out = [];
+  const walk = async (en, path, depth) => {
+    if (out.length >= 400 || depth > 8 || /^\./.test(en.name)) return;
+    if (en.isFile) { const f = await new Promise((r, j) => en.file(r, j)).catch(() => null); if (f) { try { Object.defineProperty(f, 'relPath', { value: path + f.name }); } catch { } out.push(f); } }
+    else if (en.isDirectory) { const rd = en.createReader(); for (; ;) { const batch = await new Promise((r, j) => rd.readEntries(r, j)).catch(() => []); if (!batch.length) break; for (const e of batch) await walk(e, path + en.name + '/', depth + 1); } }
+  };
+  for (const en of entries) await walk(en, '', 0);
+  return out;
+}
+const natSort = (a, b) => (a.relPath || a.webkitRelativePath || a.name).localeCompare(b.relPath || b.webkitRelativePath || b.name, undefined, { numeric: true, sensitivity: 'base' });
+// which of the user's files go to which scene
+function localAssignment(n) {
+  const L = LOCAL.length, map = Array.from({ length: n }, () => []);
+  if (!L || !n) return map;
+  const mode = S.source === 'local' ? 'only' : S.localMode;
+  if (L >= n) { for (let i = 0; i < n; i++) map[i] = LOCAL.slice(Math.floor(i * L / n), Math.floor((i + 1) * L / n)); return map; }
+  if (mode === 'only') for (let i = 0; i < n; i++) map[i] = [LOCAL[i % L]];
+  else if (mode === 'spread') for (let k = 0; k < L; k++) map[Math.min(n - 1, Math.floor(k * n / L))].push(LOCAL[k]);
+  else for (let i = 0; i < L; i++) map[i] = [LOCAL[i]];
+  return map;
 }
 function seekVideo(v, t) {
   return new Promise(res => {
@@ -1436,14 +1566,22 @@ async function materialize(m, onProg) {
   }
   if (m.kind === 'video') {
     const v = await loadVideoEl(m.url);
-    m.w = v.videoWidth; m.h = v.videoHeight; m.dur = v.duration || m.dur || 5;
+    m.w = v.videoWidth; m.h = v.videoHeight; m.dur = isFinite(v.duration) && v.duration > 0 ? v.duration : (m.dur || 8);
     await seekVideo(v, Math.min(0.5, m.dur / 3));
     if (!m.poster) m.poster = await posterOf(v);
     if (!m.thumb) m.thumb = m.poster;
     m.el = v; v.pause();
   } else {
-    const img = new Image(); img.decoding = 'async';
-    await new Promise((res, rej) => { img.onload = res; img.onerror = () => rej(new Error('Ảnh lỗi')); img.src = m.url; });
+    let img;
+    try { img = await loadImg(m.url); }
+    catch (e) {
+      if (!m.blob || !isHeic(m.blob, m.name)) throw new Error('trình duyệt không mở được ảnh này');
+      const jpg = await heicToJpeg(m.blob); URL.revokeObjectURL(m.url); m.url = URL.createObjectURL(jpg); img = await loadImg(m.url);
+    }
+    if (m.local && !m.shrunk) {
+      m.shrunk = true; const small = await shrinkImage(img);
+      if (small) { URL.revokeObjectURL(m.url); m.url = URL.createObjectURL(small); img = await loadImg(m.url); }
+    }
     m.bmp = img; m.w = img.naturalWidth; m.h = img.naturalHeight;
     if (!m.thumb) m.thumb = await posterOf(img);
   }
@@ -1498,7 +1636,7 @@ async function acquireForScene(sc, need, used, ctx = {}) {
     if (got.length >= need) break;
     try {
       if (src === 'proc') { while (got.length < need) got.push(procMedia(hashStr(sc.id + got.length) % 997, sc.term)); break; }
-      if (src === 'local') { const pool = LOCAL.filter(l => !used.has(l.id)); for (const l of pool.slice(0, need - got.length)) { used.add(l.id); got.push(await materialize({ ...l })); } continue; }
+      if (src === 'local') { const pool = LOCAL.filter(l => !used.has(l.id)); const list = pool.length ? pool : LOCAL; for (const l of list.slice(0, need - got.length)) { used.add(l.id); got.push(await materialize({ ...l })); } continue; }
       if (src === 'ai' || src === 'aiapi') {
         while (got.length < need) {
           const k = got.length; const prompt = (sc.prompt || sc.term || ctx.topic || 'cinematic scene') + (k ? `, different angle ${k}` : '') + ', cinematic lighting, highly detailed, no text';
@@ -1526,13 +1664,22 @@ async function acquireForScene(sc, need, used, ctx = {}) {
   }
   return got;
 }
-async function addLocalFiles(files) {
+// import files picked from the phone/computer. Returns what was added and what was routed elsewhere.
+async function addLocalFiles(files, onProg) {
+  const res = { media: 0, audio: null, text: null, skipped: [] }; let i = 0;
   for (const f of files) {
-    const kind = /^video/.test(f.type) ? 'video' : /^image/.test(f.type) ? 'image' : null; if (!kind) continue;
-    const m = { id: 'lc' + uid(), kind, blob: f, name: f.name, src: 'Tệp của bạn', credit: '' };
-    try { await materialize(m); m.el?.removeAttribute('src'); delete m.el; delete m.bmp; LOCAL.push(m); }
-    catch (e) { toast(`Không đọc được ${f.name}: ${e.message}`, 'err'); }
+    onProg?.(++i, files.length, f.name);
+    const kind = fileKind(f);
+    if (kind === 'audio') { res.audio = res.audio || f; continue; }
+    if (kind === 'text') { res.text = res.text || f; continue; }
+    if (kind !== 'image' && kind !== 'video') { res.skipped.push(`${f.name}: không phải ảnh/video`); continue; }
+    if (f.size > 1.5e9) { res.skipped.push(`${f.name}: lớn hơn 1,5 GB`); continue; }
+    if (LOCAL.some(l => l.name === f.name && l.size === f.size && l.lastModified === f.lastModified)) continue;
+    const m = { id: 'lc' + uid(), kind, blob: f, name: f.name, size: f.size, lastModified: f.lastModified, src: 'Tệp của bạn', credit: '', local: true };
+    try { await materialize(m); releaseVideo(m.el); delete m.el; delete m.bmp; LOCAL.push(m); res.media++; }
+    catch (e) { if (m.url) URL.revokeObjectURL(m.url); res.skipped.push(`${f.name}: ${e.message}`); }
   }
+  return res;
 }
 
 // ================= MUSIC (procedural, royalty-free) =================
@@ -1593,12 +1740,217 @@ async function genMusic(name, dur) {
   return await ctx.startRendering();
 }
 
+// ================= MOTION EFFECTS =================
+const MOTIONS = [
+  ['kenburns', 'Ken Burns (zoom + lia chậm)'], ['zoomin', 'Phóng to dần'], ['zoomout', 'Thu nhỏ dần'],
+  ['panl', 'Lia trái → phải'], ['panr', 'Lia phải → trái'], ['panup', 'Lia từ dưới lên'], ['pandown', 'Lia từ trên xuống'],
+  ['push', 'Đẩy nhanh (punch-in)'], ['rotate', 'Xoay nhẹ'], ['shake', 'Máy quay cầm tay'], ['float', 'Lơ lửng'],
+  ['bounce', 'Nảy vào'], ['pulse', 'Nhún theo nhịp nhạc'], ['none', 'Đứng yên']
+];
+const SUBJECT_MODES = [['parallax', 'Chiều sâu 3D'], ['pop', 'Bật ra khỏi nền'], ['float', 'Lơ lửng'], ['breathe', 'Thở nhẹ']];
+const easeIO = t => 0.5 - 0.5 * Math.cos(Math.PI * clamp(t, 0, 1));
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+function noise(t, s) { return Math.sin(t * 1.7 + s) * 0.5 + Math.sin(t * 2.93 + s * 1.31) * 0.3 + Math.sin(t * 4.37 + s * 2.11) * 0.2; }
+function pickNot(list, avoid, seed) { const l = list.filter(x => x !== avoid); return l[seed % l.length] || list[0]; }
+
+// choose a concrete effect for one segment
+function resolveFx(g, prevFx, W, H) {
+  const m = g.media, sc = g.scene;
+  const want = sc && sc.motion && sc.motion !== 'auto' ? sc.motion : S.motion;
+  if (m.kind === 'proc') return 'none';
+  if (m.kind === 'video') {
+    if (!S.motionVideo) return S.beatSync ? 'beat' : 'none';
+    if (want !== 'auto') return want;
+    return pickNot(['zoomin', 'zoomout', 'float', 'zoomin', 'none'], prevFx, g.seed);
+  }
+  if (want !== 'auto') return want;
+  const cr = W / H, ir = (m.w || W) / (m.h || H), dur = g.runEnd - g.runStart;
+  const energetic = ['motivational', 'marketing', 'facts', 'funny', 'news'].includes(S.style);
+  // the photo is much wider / taller than the frame: pan across it so nothing important is cropped away
+  if (S.fit === 'cover' && ir > cr * 1.3) return prevFx === 'panl' ? 'panr' : 'panl';
+  if (S.fit === 'cover' && ir < cr / 1.3) return prevFx === 'pandown' ? 'panup' : 'pandown';
+  if (dur < 1.6) return energetic ? 'push' : 'zoomin';
+  const pool = energetic ? ['push', 'zoomin', 'bounce', 'rotate', 'float', 'zoomout', 'shake'] : ['kenburns', 'zoomin', 'zoomout', 'rotate', 'float', 'kenburns', 'panl'];
+  return pickNot(pool, prevFx, g.seed);
+}
+function resolveSubject(g, prev, seed) {
+  if (!S.subjectFx || S.fit !== 'cover' || g.media.kind !== 'image') return null;
+  if (S.subjectMode !== 'auto') return S.subjectMode;
+  const energetic = ['motivational', 'marketing', 'facts', 'funny'].includes(S.style);
+  return pickNot(energetic ? ['pop', 'parallax', 'pop', 'float', 'breathe'] : ['parallax', 'float', 'breathe', 'parallax', 'pop'], prev, seed);
+}
+// pan amplitude so wide photos are revealed at a comfortable speed instead of whipping past
+function panAmp(g, W, H) {
+  const m = g.media; if (!m.w || !m.h) return 1;
+  const d = Math.max(0.5, g.runEnd - g.runStart), cover = Math.max(W / m.w, H / m.h);
+  const ov = Math.max(m.w * cover - W, m.h * cover - H) + 0.1 * Math.max(W, H);
+  return clamp(0.14 * Math.max(W, H) * S.motionStrength * d / ov, 0.3, 1);
+}
+// camera parameters for a segment at time t → {z (inner zoom), px, py (pan in overflow units), dx, dy (px), rot (rad)}
+function motionParams(g, t, W, H, beat) {
+  const fx = g.fx || 'none', k = S.motionStrength * (g.media.kind === 'video' ? 0.55 : 1);
+  const d = Math.max(0.1, g.runEnd - g.runStart), tt = Math.max(0, t - g.runStart), u = clamp(tt / d, 0, 1), e = easeIO(u);
+  const R = Math.min(W, H), s = g.seed % 997, a = g.pa || 1;
+  let z = 1, px = 0, py = 0, dx = 0, dy = 0, rot = 0;
+  switch (fx) {
+    case 'kenburns': z = g.kb.zin ? 1 + 0.14 * k * e : 1 + 0.14 * k * (1 - e); px = g.kb.px * lerp(-1, 1, e); py = g.kb.py * lerp(-1, 1, e); break;
+    case 'zoomin': z = 1 + 0.16 * k * e; break;
+    case 'zoomout': z = 1 + 0.16 * k * (1 - e); break;
+    case 'panl': z = 1 + 0.1 * k; px = a * lerp(-1, 1, e); break;
+    case 'panr': z = 1 + 0.1 * k; px = a * lerp(1, -1, e); break;
+    case 'panup': z = 1 + 0.1 * k; py = a * lerp(1, -1, e); break;
+    case 'pandown': z = 1 + 0.1 * k; py = a * lerp(-1, 1, e); break;
+    case 'push': z = 1 + 0.2 * k * (1 - Math.exp(-tt * 5)) + 0.04 * k * u; break;
+    case 'rotate': z = 1 + 0.06 * k * e; rot = (g.kb.zin ? 1 : -1) * 0.035 * k * (e * 2 - 1); break;
+    case 'shake': z = 1.03; dx = noise(tt, s) * 0.011 * R * k; dy = noise(tt, s + 7) * 0.011 * R * k; rot = noise(tt * 0.8, s + 3) * 0.006 * k; break;
+    case 'float': z = 1.04 + 0.025 * k * Math.sin(tt * 0.8); dy = Math.sin(tt * 1.6 + s) * 0.014 * R * k; rot = Math.sin(tt * 1.05 + s) * 0.008 * k; break;
+    case 'bounce': z = Math.max(1, 1.04 + 0.04 * k * e + 0.2 * k * Math.exp(-tt * 6) * Math.cos(tt * 13)); break;
+    case 'pulse': z = 1.03 + 0.04 * k * e + 0.07 * S.motionStrength * beat; break;
+  }
+  if (S.beatSync && fx !== 'pulse') z *= 1 + 0.028 * S.motionStrength * beat;
+  return { z, px, py, dx, dy, rot };
+}
+
+// ================= BEATS =================
+// procedural presets know their tempo; uploaded music is analysed (onset autocorrelation)
+function detectBeats(buf) {
+  try {
+    const sr = buf.sampleRate, d = buf.getChannelData(0), hop = 512, N = Math.min(Math.floor(d.length / hop), Math.floor(90 * sr / hop));
+    if (N < 200) return null;
+    const env = new Float32Array(N); let lp = 0;
+    for (let i = 0; i < N; i++) { let e = 0; for (let j = 0; j < hop; j++) { lp += 0.12 * (d[i * hop + j] - lp); e += lp * lp; } env[i] = Math.sqrt(e / hop); }
+    const on = new Float32Array(N); let mean = 0;
+    for (let i = 1; i < N; i++) { on[i] = Math.max(0, env[i] - env[i - 1]); mean += on[i]; }
+    mean /= N; if (mean < 1e-5) return null;
+    const fps = sr / hop; let best = 0, bestLag = 0;
+    for (let bpm = 70; bpm <= 175; bpm += 0.5) {
+      const lag = fps * 60 / bpm; let s = 0, c = 0;
+      for (let i = 0; i + lag + 1 < N; i += 2) { s += on[i] * on[Math.round(i + lag)]; c++; }
+      s = s / Math.max(1, c) * (1 + 0.15 * Math.exp(-((bpm - 115) ** 2) / 1800)); // mild prior around common tempos
+      if (s > best) { best = s; bestLag = lag; }
+    }
+    if (!bestLag) return null;
+    const period = bestLag / fps; let bo = 0, bs = -1;
+    for (let o = 0; o < bestLag; o++) { let s = 0; for (let x = o; x < N; x += bestLag) s += on[Math.round(x)] || 0; if (s > bs) { bs = s; bo = o; } }
+    return { period, offset: bo / fps, bpm: 60 / period };
+  } catch { return null; }
+}
+function beatAt(t, beats) {
+  if (!beats) return 0;
+  const p = beats.period, ph = (((t - beats.offset) % p) + p) % p;
+  return Math.exp(-ph / 0.09);
+}
+
+// ================= SUBJECT CUT-OUT (MediaPipe, in-browser) =================
+const SEG = {
+  cfg: Object.assign({
+    lib: 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/vision_bundle.mjs',
+    wasm: 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/wasm',
+    deeplab: 'https://storage.googleapis.com/mediapipe-models/image_segmenter/deeplab_v3/float32/1/deeplab_v3.tflite',
+    selfie: 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite'
+  }, window.XVA_SEG || {}),
+  mod: null, fs: null, seg: {}, cache: new Map(), ready: null, dead: false, okCount: 0,
+  async init() {
+    if (!this.ready) this.ready = (async () => { this.mod = await import(this.cfg.lib); this.fs = await this.mod.FilesetResolver.forVisionTasks(this.cfg.wasm); })();
+    try { await this.ready; } catch (e) { this.ready = null; throw e; }
+  },
+  async get(name, cpu = false) {
+    const key = name + (cpu ? ':cpu' : '');
+    if (this.seg[key]) return this.seg[key];
+    await this.init();
+    const mk = delegate => this.mod.ImageSegmenter.createFromOptions(this.fs, { baseOptions: { modelAssetPath: this.cfg[name], delegate }, runningMode: 'IMAGE', outputCategoryMask: name === 'deeplab', outputConfidenceMasks: true });
+    let s; if (cpu) s = await mk('CPU'); else { try { s = await mk('GPU'); } catch { s = await mk('CPU'); } }
+    this.seg[key] = s; return s;
+  },
+  async run(name, canvas) {
+    try { return (await this.get(name)).segment(canvas); }
+    catch (e) { return (await this.get(name, true)).segment(canvas); }
+  },
+  // soft foreground probability from whatever the model outputs
+  maskFrom(res) {
+    const cms = res.confidenceMasks || []; let m, ref;
+    if (cms.length >= 2) { ref = cms[0]; const bg = ref.getAsFloat32Array(); m = new Float32Array(bg.length); for (let i = 0; i < bg.length; i++) m[i] = 1 - bg[i]; }
+    else if (cms.length === 1) { ref = cms[0]; m = Float32Array.from(ref.getAsFloat32Array()); }
+    else if (res.categoryMask) { ref = res.categoryMask; m = Float32Array.from(ref.getAsUint8Array(), v => v ? 1 : 0); }
+    else return null;
+    const w = ref.width, h = ref.height;
+    // single-channel models: make sure 1 = subject (subjects sit centre, background touches the borders)
+    if (cms.length === 1) {
+      let ci = 0, cn = 0, bi = 0, bn = 0;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = m[y * w + x]; if (x > w * .3 && x < w * .7 && y > h * .25 && y < h * .85) { ci += v; cn++; } else if (x < w * .08 || x > w * .92 || y < h * .08) { bi += v; bn++; } }
+      if (bi / Math.max(1, bn) > ci / Math.max(1, cn) + 0.05) for (let i = 0; i < m.length; i++) m[i] = 1 - m[i];
+    }
+    return { m, w, h };
+  },
+  cutout(img) {
+    const key = img.currentSrc || img.src;
+    if (this.dead) return Promise.resolve(null);
+    if (this.cache.has(key)) return this.cache.get(key);
+    const job = (async () => {
+      const iw = img.naturalWidth, ih = img.naturalHeight, s = Math.min(1, 384 / Math.max(iw, ih));
+      const c = document.createElement('canvas'); c.width = Math.max(16, Math.round(iw * s)); c.height = Math.max(16, Math.round(ih * s));
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      const r = await this.run('deeplab', c); this.okCount++; let mk = this.maskFrom(r); let person = false;
+      if (r.categoryMask) { const cat = r.categoryMask.getAsUint8Array(), cnt = new Uint32Array(256); for (const v of cat) cnt[v]++; let top = 0, tv = 0; for (let k = 1; k < 256; k++) if (cnt[k] > tv) { tv = cnt[k]; top = k; } person = top === 15 && tv > cat.length * 0.02; }
+      try { r.close(); } catch { }
+      if (person) {
+        try { const r2 = await this.run('selfie', c); const m2 = this.maskFrom(r2); try { r2.close(); } catch { } if (m2 && m2.w === mk.w && m2.h === mk.h) mk = m2; } catch (e) { console.warn('[selfie]', e); }
+      }
+      if (!mk) return null;
+      return this.build(img, mk.m, mk.w, mk.h, person, c);
+    })().catch(e => { console.warn('[SEG]', e); SEG.lastError = e; if (!SEG.okCount) { SEG.dead = true; SEG.cache.delete(key); } return null; });
+    this.cache.set(key, job); return job;
+  },
+  blur(m, w, h, r) {
+    const t = new Float32Array(m.length);
+    for (let pass = 0; pass < 2; pass++) {
+      for (let y = 0; y < h; y++) { let acc = 0; const o = y * w; for (let x = -r; x < w; x++) { if (x + r < w) acc += m[o + x + r]; if (x - r - 1 >= 0) acc -= m[o + x - r - 1]; if (x >= 0) t[o + x] = acc / (2 * r + 1); } }
+      for (let x = 0; x < w; x++) { let acc = 0; for (let y = -r; y < h; y++) { if (y + r < h) acc += t[(y + r) * w + x]; if (y - r - 1 >= 0) acc -= t[(y - r - 1) * w + x]; if (y >= 0) m[y * w + x] = acc / (2 * r + 1); } }
+    }
+  },
+  alphaCanvas(m, w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'), id = x.createImageData(w, h); for (let i = 0; i < m.length; i++) id.data[i * 4 + 3] = Math.round(clamp(m[i], 0, 1) * 255); x.putImageData(id, 0, 0); return c; },
+  build(img, m, w, h, person, small) {
+    this.blur(m, w, h, 1);
+    for (let i = 0; i < m.length; i++) m[i] = smooth(0.35, 0.65, m[i]);
+    let cnt = 0, sx = 0, sy = 0, x0 = w, y0 = h, x1 = 0, y1 = 0;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (m[y * w + x] > 0.5) { cnt++; sx += x; sy += y; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    const cov = cnt / (w * h);
+    if (cov < 0.03 || cov > 0.72) return null;
+    const iw = img.naturalWidth, ih = img.naturalHeight, sc = Math.min(1, 2048 / Math.max(iw, ih)), W2 = Math.round(iw * sc), H2 = Math.round(ih * sc);
+    const cv = (cw, ch) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(cw)); c.height = Math.max(1, Math.round(ch)); return c; };
+    const mc = this.alphaCanvas(m, w, h);
+    const fg = cv(W2, H2), fx = fg.getContext('2d'); fx.drawImage(img, 0, 0, W2, H2); fx.globalCompositeOperation = 'destination-in'; fx.imageSmoothingQuality = 'high'; fx.drawImage(mc, 0, 0, W2, H2);
+    // background: fill the subject's hole by growing the surrounding colours inward (BFS inpaint on the small grid)
+    const dm = Float32Array.from(m); this.blur(dm, w, h, 3); for (let i = 0; i < dm.length; i++) dm[i] = smooth(0.04, 0.22, dm[i]);
+    const dmc = this.alphaCanvas(dm, w, h);
+    const sc2 = cv(w, h), s2 = sc2.getContext('2d'); s2.drawImage(small || img, 0, 0, w, h);
+    const id = s2.getImageData(0, 0, w, h), px = id.data, n = w * h, known = new Uint8Array(n), q = new Int32Array(n); let qh = 0, qt = 0;
+    for (let i = 0; i < n; i++) known[i] = dm[i] < 0.5 ? 1 : 0;
+    for (let i = 0; i < n; i++) if (!known[i]) { const x = i % w, y = (i / w) | 0; if ((x > 0 && known[i - 1]) || (x < w - 1 && known[i + 1]) || (y > 0 && known[i - w]) || (y < h - 1 && known[i + w])) { q[qt++] = i; known[i] = 2; } }
+    while (qh < qt) {
+      const i = q[qh++], x = i % w, y = (i / w) | 0; let r = 0, g2 = 0, b = 0, c2 = 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue; const j = yy * w + xx; if (known[j] === 1) { r += px[j * 4]; g2 += px[j * 4 + 1]; b += px[j * 4 + 2]; c2++; } }
+      if (c2) { px[i * 4] = r / c2; px[i * 4 + 1] = g2 / c2; px[i * 4 + 2] = b / c2; }
+      known[i] = 1;
+      for (const j of [i - 1, i + 1, i - w, i + w]) if (j >= 0 && j < n && !known[j] && Math.abs((j % w) - x) <= 1) { known[j] = 2; q[qt++] = j; }
+    }
+    s2.putImageData(id, 0, 0);
+    const t1 = cv(w / 3, h / 3); t1.getContext('2d').drawImage(sc2, 0, 0, t1.width, t1.height);
+    const fill = cv(W2, H2), fl = fill.getContext('2d'); fl.imageSmoothingQuality = 'high'; fl.drawImage(t1, 0, 0, W2, H2);
+    fl.globalCompositeOperation = 'destination-in'; fl.drawImage(dmc, 0, 0, W2, H2);
+    const bg = cv(W2, H2), gx = bg.getContext('2d'); gx.drawImage(img, 0, 0, W2, H2); gx.drawImage(fill, 0, 0);
+    // soft drop shadow silhouette
+    const sh = cv(W2 / 8, H2 / 8), hx = sh.getContext('2d'); hx.drawImage(mc, 0, 0, sh.width, sh.height); hx.globalCompositeOperation = 'source-in'; hx.fillStyle = '#000'; hx.fillRect(0, 0, sh.width, sh.height);
+    return { fg, bg, sh, cx: sx / cnt / w, cy: sy / cnt / h, box: [x0 / w, y0 / h, (x1 + 1) / w, (y1 + 1) / h], cov, person };
+  }
+};
+
 // ================= PROJECT / TIMELINE =================
 function newProject(topic = '') {
   return { id: uid(), topic, script: '', autoScript: '', lang: S.language, scenes: [], meta: null, music: null, musicSig: '', mix: null, mixSig: '', total: 0, segs: [], voiceUpload: null };
 }
-function newScene(text, term = '', prompt = '') { return { id: uid(), text, term, prompt, media: [], candidates: [], audio: null, pieces: [], audioSig: '', mediaSig: '', start: 0, end: 0, speech: 0, chunks: [], groups: [] }; }
-const TRANS = ['fade', 'slide', 'slideup', 'zoom', 'wipe', 'circle'];
+function newScene(text, term = '', prompt = '') { return { id: uid(), text, term, prompt, media: [], candidates: [], audio: null, pieces: [], audioSig: '', mediaSig: '', start: 0, end: 0, speech: 0, chunks: [], groups: [], motion: 'auto' }; }
+const TRANS = ['fade', 'slide', 'slideup', 'zoom', 'wipe', 'circle', 'flash', 'spin', 'glitch'];
 function estimateDur(text, lang) {
   const t = stripPause(text); const cps = isCJK(lang) ? 5.5 : 14.5;
   let pauses = 0; text.replace(PAUSE_RE, (_, n, u) => { pauses += parseFloat(n) / (u === 'ms' ? 1000 : 1); });
@@ -1639,24 +1991,46 @@ function buildSegments(P) {
   if (S.concat === 'sequential') pool = P.scenes.flatMap(s => s.media);
   if (pool && !pool.length) pool = null;
   for (const s of P.scenes) {
-    const dur = s.end - s.start; const n = Math.max(1, Math.ceil(dur / cd - 0.2));
+    const dur = s.end - s.start; let n = Math.max(1, Math.ceil(dur / cd - 0.2));
     const ml = s.media.length ? s.media : fallback(s);
+    // several of the user's own files on one scene: show each of them (≥1 s apiece)
+    if (!pool && ml.length > 1 && ml.every(m => m.local)) n = Math.max(n, Math.min(ml.length, Math.max(1, Math.floor(dur / 1.0))));
+    const bounds = Array.from({ length: n + 1 }, (_, i) => s.start + dur * i / n);
+    // cut on the beat: move internal cuts onto the nearest beat when it is close
+    if (S.beatSync && P.beats) for (let i = 1; i < n; i++) {
+      const pd = P.beats.period, bt = P.beats.offset + Math.round((bounds[i] - P.beats.offset) / pd) * pd;
+      if (Math.abs(bt - bounds[i]) <= 0.3 && bt - bounds[i - 1] >= 0.9 && bounds[i + 1] - bt >= 0.9) bounds[i] = bt;
+    }
     for (let i = 0; i < n; i++) {
-      const g = { scene: s, start: s.start + dur * i / n, end: s.start + dur * (i + 1) / n, media: pool ? pool[k++ % pool.length] : ml[i % ml.length] };
+      const g = { scene: s, start: bounds[i], end: bounds[i + 1], media: pool ? pool[k++ % pool.length] : ml[i % ml.length] };
       const prev = P.segs[P.segs.length - 1];
       g.trans = S.transition === 'random' ? pick(TRANS) : S.transition;
       g.cont = !!(prev && prev.media === g.media);
       const m = g.media;
       if (m.kind === 'video') {
         const need = (g.end - g.start + td) * S.speed;
-        g.offset = g.cont ? prev.offset + (prev.end - prev.start) * S.speed : (m.dur > need + 0.4 ? Math.random() * (m.dur - need - 0.2) : 0);
+        const fromStart = m.local && S.localFromStart;
+        g.offset = g.cont ? prev.offset + (prev.end - prev.start) * S.speed : (!fromStart && m.dur > need + 0.4 ? Math.random() * (m.dur - need - 0.2) : 0);
         if (m.dur && g.offset > m.dur - 0.2) g.offset = g.offset % m.dur;
       }
       const r = seeded(hashStr(s.id + i));
-      g.kb = { zin: r() > 0.4, px: (r() - 0.5) * 0.6, py: (r() - 0.5) * 0.6 };
+      if (g.cont) { g.kb = prev.kb; g.runStart = prev.runStart; } else { g.kb = { zin: r() > 0.4, px: (r() - 0.5) * 0.6, py: (r() - 0.5) * 0.6 }; g.runStart = g.start; }
       P.segs.push(g);
     }
   }
+  // a still image spanning several segments keeps one smooth Ken Burns move
+  for (let i = P.segs.length - 1; i >= 0; i--) { const g = P.segs[i], nx = P.segs[i + 1]; g.runEnd = nx && nx.cont ? nx.runEnd : g.end; }
+  // pick a motion for each run of footage (varied, content-aware) and, optionally, a 2.5D subject move
+  const [W, H] = targetSize(); let prevFx = '', prevSub = '';
+  P.segs.forEach((g, i) => {
+    const pv = P.segs[i - 1];
+    if (g.cont && pv) { g.seed = pv.seed; g.fx = pv.fx; g.subMode = pv.subMode; g.pa = pv.pa; return; }
+    g.seed = hashStr(g.scene.id + ':' + i) % 100000;
+    g.fx = resolveFx(g, prevFx, W, H);
+    g.subMode = resolveSubject(g, prevSub, g.seed);
+    if (g.subMode && !/^pan/.test(g.fx)) g.fx = g.fx === 'none' ? 'none' : 'zoomin';
+    g.pa = panAmp(g, W, H); prevFx = g.fx; if (g.subMode) prevSub = g.subMode;
+  });
 }
 const normW = x => String(x).toLowerCase().normalize('NFC').replace(/[^\p{L}\p{N}]/gu, '');
 function tokenize(text, lang) {
@@ -1809,20 +2183,50 @@ const R = {
     } else { c.fillStyle = '#000'; c.fillRect(0, 0, W, H); }
     const [x, y, w, h] = this.fitRect(sw, sh, 'contain', scale, 0, 0); c.drawImage(src, x, y, w, h);
   },
-  drawSeg(g, t) {
-    const m = g.media, c = this.ctx, u = clamp((t - g.start) / Math.max(0.1, g.end - g.start), 0, 1);
-    if (m.kind === 'proc') { drawProc(c, this.W, this.H, t, m.seed); return; }
-    if (m.kind === 'image') {
-      if (!m.bmp) return;
-      const z = S.imgMotion === 'zoom' ? (g.kb.zin ? 1 + 0.14 * u : 1.14 - 0.14 * u) : 1;
-      const p = S.imgMotion === 'zoom' ? lerp(-1, 1, u) : 0;
-      this.drawSource(m.bmp, m.w, m.h, z, g.kb.px * p, g.kb.py * p); return;
-    }
+  segSource(g, t) {
+    const m = g.media;
+    if (m.kind === 'image') return m.bmp ? [m.bmp, m.w, m.h] : null;
     const v = m.el;
-    if (v && v._owner === g && v.readyState >= 2) { this.drawSource(v, v.videoWidth, v.videoHeight, 1, 0, 0); return; }
-    if (m.posterImg?.complete && m.posterImg.naturalWidth) { this.drawSource(m.posterImg, m.posterImg.naturalWidth, m.posterImg.naturalHeight, 1, 0, 0); return; }
+    if (v && v._owner === g && v.readyState >= 2) return [v, v.videoWidth, v.videoHeight];
+    if (m.posterImg?.complete && m.posterImg.naturalWidth) return [m.posterImg, m.posterImg.naturalWidth, m.posterImg.naturalHeight];
     if (m.poster && !m.posterImg) { m.posterImg = new Image(); m.posterImg.src = m.poster; }
-    drawProc(c, this.W, this.H, t, 3);
+    return null;
+  },
+  drawSeg(g, t) {
+    const m = g.media, c = this.ctx, { W, H } = this;
+    if (m.kind === 'proc') { drawProc(c, W, H, t, m.seed); return; }
+    const src = this.segSource(g, t);
+    if (!src) { drawProc(c, W, H, t, 3); return; }
+    const M = motionParams(g, t, W, H, this.beat || 0);
+    if (g.subMode && m.cut && S.fit === 'cover') { this.drawSubject(g, t, m.cut, M); return; }
+    const ext = 1 + Math.abs(M.rot) * 1.9 + (Math.abs(M.dx) / W + Math.abs(M.dy) / H) * 2.2;
+    if (ext === 1 && !M.dx && !M.dy) { this.drawSource(src[0], src[1], src[2], M.z, M.px, M.py); return; }
+    c.save(); c.translate(W / 2 + M.dx, H / 2 + M.dy); if (M.rot) c.rotate(M.rot); c.scale(ext, ext); c.translate(-W / 2, -H / 2);
+    this.drawSource(src[0], src[1], src[2], M.z, M.px, M.py);
+    c.restore();
+  },
+  // 2.5D: background and cut-out subject move separately
+  drawSubject(g, t, cut, M) {
+    const c = this.ctx, { W, H } = this, k = S.motionStrength, beat = this.beat || 0;
+    const tt = Math.max(0, t - g.runStart), d = Math.max(0.1, g.runEnd - g.runStart), e = easeIO(tt / d);
+    const zb = 1 + (M.z - 1) * 0.5 + 0.03 * k * e;
+    const [x, y, w, h] = this.fitRect(cut.bg.width, cut.bg.height, 'cover', zb, M.px * 0.6, M.py * 0.6);
+    const ext = 1 + Math.abs(M.rot) * 0.95 + (Math.abs(M.dx) / W + Math.abs(M.dy) / H) * 1.1;
+    c.save(); c.translate(W / 2 + M.dx * 0.5, H / 2 + M.dy * 0.5); if (M.rot) c.rotate(M.rot * 0.5); c.scale(ext, ext); c.translate(-W / 2, -H / 2);
+    c.drawImage(cut.bg, x, y, w, h);
+    let f = 1, dx = 0, dy = 0, rot = 0, dim = 0, pivotBottom = false; const dir = g.kb.zin ? 1 : -1;
+    switch (g.subMode) {
+      case 'parallax': f = 1 + 0.08 * k * e; dx = dir * 0.03 * W * k * (e - 0.5); break;
+      case 'pop': f = 1 + 0.07 * k - 0.13 * k * Math.exp(-tt * 6) * Math.cos(tt * 12); dim = 0.3 * Math.min(1, k) * Math.min(1, tt * 3); pivotBottom = true; break;
+      case 'float': f = 1 + 0.045 * k; dy = Math.sin(tt * 1.6 + g.seed) * 0.016 * H * k - 0.01 * H * k; rot = Math.sin(tt * 1.1 + g.seed) * 0.012 * k; break;
+      case 'breathe': f = 1 + 0.03 * k + 0.03 * k * (0.5 + 0.5 * Math.sin(tt * 2.4)) + 0.05 * k * beat; pivotBottom = true; break;
+    }
+    if (dim) { c.fillStyle = `rgba(0,0,0,${dim})`; c.fillRect(-W, -H, W * 3, H * 3); }
+    const P = { x: x + cut.cx * w, y: y + (pivotBottom ? Math.min(1, cut.box[3]) : cut.cy) * h };
+    const layer = (img, ox, oy, alpha) => { c.save(); c.globalAlpha *= alpha; c.translate(P.x + dx + ox, P.y + dy + oy); if (rot) c.rotate(rot); c.scale(f, f); c.translate(-P.x, -P.y); c.drawImage(img, x, y, w, h); c.restore(); };
+    layer(cut.sh, W * 0.006 * f, H * 0.012 + Math.max(0, f - 1) * H * 0.04, 0.36 + Math.min(0.2, (f - 1) * 2));
+    layer(cut.fg, 0, 0, 1);
+    c.restore();
   },
   drawTransition(A, B, p, type, t) {
     const c = this.ctx, { W, H } = this, e = ease(p);
@@ -1835,6 +2239,19 @@ const R = {
     if (type === 'zoom') {
       c.save(); c.translate(W / 2, H / 2); c.scale(1 + e * 0.35, 1 + e * 0.35); c.translate(-W / 2, -H / 2); this.drawSeg(A, t); c.restore();
       c.globalAlpha = e; this.drawSeg(B, t); c.globalAlpha = 1; return;
+    }
+    if (type === 'flash') { this.drawSeg(p < 0.5 ? A : B, t); c.fillStyle = `rgba(255,255,255,${(1 - Math.abs(p - 0.5) * 2) ** 1.5})`; c.fillRect(0, 0, W, H); return; }
+    if (type === 'spin') {
+      c.save(); c.globalAlpha *= 1 - e; c.translate(W / 2, H / 2); c.rotate(e * 0.35); c.scale(1 + e * 0.5, 1 + e * 0.5); c.translate(-W / 2, -H / 2); this.drawSeg(A, t); c.restore();
+      c.save(); c.globalAlpha *= e; c.translate(W / 2, H / 2); c.rotate((e - 1) * 0.35); c.scale(1.5 - e * 0.5, 1.5 - e * 0.5); c.translate(-W / 2, -H / 2); this.drawSeg(B, t); c.restore(); return;
+    }
+    if (type === 'glitch') {
+      this.drawSeg(p < 0.5 ? A : B, t);
+      const amt = 1 - Math.abs(p - 0.5) * 2, r = seeded(Math.floor(t * 30) + 7);
+      for (let i = 0; i < 9; i++) { const y = r() * H, hh = H * (0.01 + r() * 0.06), off = (r() - 0.5) * W * 0.12 * amt; try { c.drawImage(this.cv, 0, y, W, hh, off, y, W, hh); } catch { } }
+      c.save(); c.globalCompositeOperation = 'screen'; c.globalAlpha = 0.35 * amt;
+      c.fillStyle = '#ff0050'; c.fillRect(W * 0.01 * amt * 3, H * (r() * 0.8), W, H * 0.04);
+      c.fillStyle = '#00e5ff'; c.fillRect(-W * 0.01 * amt * 3, H * (r() * 0.8), W, H * 0.03); c.restore(); return;
     }
     this.drawSeg(A, t); c.save(); c.beginPath();
     if (type === 'wipe') c.rect(0, 0, W * e, H); else c.arc(W / 2, H / 2, Math.hypot(W, H) / 2 * e, 0, Math.PI * 2);
@@ -1875,6 +2292,7 @@ const R = {
   frame(t) {
     const c = this.ctx, { W, H, P } = this; if (!P || !P.segs.length) return;
     c.save(); c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
+    this.beat = beatAt(t, P.beats);
     const i = this.segIndexAt(t), g = P.segs[i], td = this.td();
     const prev = P.segs[i - 1], next = P.segs[i + 1];
     if (td && prev && !g.cont && t < g.start + td / 2) this.drawTransition(prev, g, (t - (g.start - td / 2)) / td, g.trans, t);
@@ -2130,46 +2548,78 @@ async function ensureVoice(p) {
   return 'không lồng tiếng';
 }
 function segCount(s, lang) { const d = s.audio ? s.audio.duration + S.scenePause : estimateDur(s.text, lang); return Math.max(1, Math.ceil(d / S.clipDur - 0.2)); }
+function releaseMedia(list, keep = []) {
+  for (const m of list || []) { if (keep.includes(m)) continue; releaseVideo(m.el); m.el = null; if (m.url && !m.local && m.kind !== 'proc') { try { URL.revokeObjectURL(m.url); } catch { } } }
+}
 async function ensureMedia(p, variant = 0) {
   SRC_DEAD.clear();
   const used = new Set(); p.scenes.forEach(s => s.media.forEach(m => used.add(m.id)));
   let done = 0; const n = p.scenes.length;
-  const localFirst = LOCAL.length && S.source !== 'local';
+  const amap = localAssignment(n);
+  if ((S.source === 'local' || S.localMode === 'only') && !LOCAL.length) log('Chưa chọn tệp nào của bạn → dùng nền động', 'w');
   const jobs = p.scenes.map((s, i) => ({ s, i }));
   const conc = S.source === 'ai' ? 1 : S.source === 'aiapi' ? 2 : 3;
+  const tick = () => { done++; stepFrac('media', done / n, `${done}/${n}`); };
   await pool(jobs, conc, async ({ s, i }) => {
-    const sig = [S.source, S.aspect, S.quality, s.term, localFirst && i < LOCAL.length ? LOCAL[i].id : ''].join('|');
+    const mine = amap[i];
+    if (s.mediaSig === 'manual' && s.media.length) return tick();
+    const sig = [S.source, S.aspect, S.quality, s.term, mine.map(m => m.id).join(',')].join('|');
     const need = Math.min(4, segCount(s, p.lang));
-    if (s.mediaSig === sig && s.media.length && !variant) { done++; stepFrac('media', done / n, `${done}/${n}`); return; }
+    if (s.mediaSig === sig && s.media.length && (!variant || mine.length)) return tick();
     if (variant && s.mediaSig === sig && s.candidates?.length > s.media.length) {
       // batch variant: pick other candidates for variety
       const alt = shuffle(s.candidates.filter(c => !used.has(c.id))).slice(0, need); const ms = [];
       for (const c of alt) { try { used.add(c.id); ms.push(await materialize({ ...c })); } catch { } }
-      if (ms.length) { s.media = ms; done++; stepFrac('media', done / n, `${done}/${n}`); return; }
+      if (ms.length) { releaseMedia(s.media); s.media = ms; return tick(); }
     }
     s.media.forEach(m => m.id && used.delete(m.id));
-    if (localFirst && i < LOCAL.length) { s.media = [await materialize({ ...LOCAL[i] })]; }
+    const old = s.media;
+    if (mine.length) { const ms = []; for (const l of mine) { try { ms.push(await materialize({ ...l })); } catch (e) { log(`Tệp ${l.name} lỗi: ${e.message}`, 'w'); } } s.media = ms.length ? ms : [procMedia(hashStr(s.id) % 997, s.term)]; }
     else {
       s.candidates = [];
       const got = await acquireForScene(s, need, used, { topic: p.topic, topicTerm: p.topicTerm, onProg: (g, t) => t && setStepNote('media', `${done}/${n} · ${fmtBytes(g)}`) });
       s.media = got.length ? got : [procMedia(hashStr(s.id) % 997, s.term)];
     }
-    s.mediaSig = sig; done++; stepFrac('media', done / n, `${done}/${n}`);
+    releaseMedia(old, s.media);
+    s.mediaSig = sig; tick();
   });
   const srcs = [...new Set(p.scenes.flatMap(s => s.media.map(m => m.src)))];
   return srcs.join(', ');
 }
 async function ensureMusic(p) {
   const mode = S.musicMode;
-  if (mode === 'none') { p.music = null; p.musicSig = 'none'; return 'không nhạc'; }
+  if (mode === 'none') { p.music = null; p.musicSig = 'none'; p.beats = null; return 'không nhạc'; }
   if (mode === 'upload') {
     if (!UPLOADED_MUSIC) { log('Chưa chọn tệp nhạc → dùng nhạc tự tạo', 'w'); }
-    else { p.music = UPLOADED_MUSIC.buffer; p.musicSig = 'up'; return UPLOADED_MUSIC.name; }
+    else {
+      p.music = UPLOADED_MUSIC.buffer; p.musicSig = 'up';
+      if (UPLOADED_MUSIC.beats === undefined) UPLOADED_MUSIC.beats = detectBeats(UPLOADED_MUSIC.buffer);
+      p.beats = UPLOADED_MUSIC.beats; if (p.beats && S.beatSync) log(`Nhịp nhạc ≈ ${Math.round(p.beats.bpm)} BPM`, 'o');
+      return UPLOADED_MUSIC.name;
+    }
   }
   const preset = mode === 'preset' ? S.musicPreset : (p.musicPick || (p.musicPick = pick(Object.keys(PRESETS))));
   const sig = preset + '|' + Math.ceil(p.total / 15);
   if (p.musicSig !== sig || !p.music) { p.music = await genMusic(preset, Math.ceil(p.total / 15) * 15 + 2); p.musicSig = sig; }
+  p.beats = { period: 60 / PRESETS[preset].bpm, offset: 0, bpm: PRESETS[preset].bpm };
   return $('#musicPreset').querySelector(`option[value="${preset}"]`)?.textContent || preset;
+}
+// AI cut-out of subjects in still images for the 2.5D effect
+async function ensureSubjects(p) {
+  if (!S.subjectFx) return '';
+  if (S.fit !== 'cover') { log('Nhân vật nổi 2.5D chỉ dùng với “Cắt đầy khung” → bỏ qua', 'w'); return ''; }
+  const imgs = [...new Set(p.scenes.flatMap(s => s.media).filter(m => m.kind === 'image' && m.bmp && !('cut' in m)))];
+  if (!imgs.length) return '';
+  let i = 0, ok = 0, failed = false;
+  for (const m of imgs) {
+    chk(); setStepNote('media', `tách nhân vật ${++i}/${imgs.length}`);
+    m.cut = await SEG.cutout(m.bmp);
+    if (m.cut) ok++;
+    else if (SEG.dead) { log('Không tải được bộ tách nền MediaPipe (' + (SEG.lastError?.message || SEG.lastError) + ') → dùng chuyển động thường', 'w'); imgs.forEach(x => { if (!x.cut) delete x.cut; }); SEG.dead = false; SEG.ready = null; SEG.seg = {}; failed = true; break; }
+  }
+  if (i && !failed) log(`Nhân vật nổi: tách được ${ok}/${imgs.length} ảnh có chủ thể rõ`, ok ? 'o' : 'w');
+  const total = p.scenes.flatMap(s => s.media).filter(m => m.cut).length;
+  return total ? `${total} nhân vật` : '';
 }
 async function ensureMeta(p) {
   if (p.meta) return p.meta;
@@ -2180,6 +2630,10 @@ async function ensureMeta(p) {
 }
 async function renderProject(p, label = '') {
   buildTimeline(p);
+  if (LOCAL.length) {
+    const shown = new Set(p.segs.map(g => g.media.id)), left = LOCAL.filter(l => !shown.has(l.id));
+    if (left.length && !label.startsWith('#2')) log(`${left.length}/${LOCAL.length} tệp của bạn không có chỗ vì video chỉ dài ${fmtT(p.total)} (mỗi tệp cần ≥1 giây) — thêm lời thoại hoặc bớt tệp`, 'w');
+  }
   R.setup(p); setScreenAspect();
   showCanvas();
   const total = p.total; const tStart = performance.now();
@@ -2210,12 +2664,12 @@ async function runProject(p, { count = 1, termLines = null, onVideo } = {}) {
   stepStart('scenes'); stepDone('scenes', await ensureScenes(p, termLines)); chk(); syncScriptUI(p); renderScenes();
   if (!upFirst) { stepStart('voice'); const vnote = await ensureVoice(p); stepDone('voice', vnote); chk(); }
   buildTimeline(p);
-  stepStart('media'); const metaP = ensureMeta(p); const mnote = await ensureMedia(p); stepDone('media', mnote); chk(); renderScenes();
+  stepStart('media'); const metaP = ensureMeta(p); const mnote = await ensureMedia(p); const snote = await ensureSubjects(p); stepDone('media', mnote + (snote ? ' · ' + snote : '')); chk(); renderScenes();
   await metaP;
   stepStart('music'); buildTimeline(p); const mus = await ensureMusic(p); p.mix = await buildMix(p); stepDone('music', mus); chk();
   const outs = [];
   for (let k = 0; k < count; k++) {
-    if (k > 0) { stepStart('media', 'biến thể ' + (k + 1)); await ensureMedia(p, k); stepDone('media', 'biến thể ' + (k + 1)); buildTimeline(p); p.mix = await buildMix(p); }
+    if (k > 0) { stepStart('media', 'biến thể ' + (k + 1)); await ensureMedia(p, k); await ensureSubjects(p); stepDone('media', 'biến thể ' + (k + 1)); buildTimeline(p); p.mix = await buildMix(p); }
     stepStart('render', count > 1 ? `${k + 1}/${count}` : '');
     const blob = await renderProject(p, count > 1 ? `#${k + 1} · ` : ''); stepDone('render', fmtBytes(blob.size));
     stepStart('save'); const rec = await saveToHistory(p, blob); stepDone('save', 'đã lưu'); outs.push(rec); onVideo?.(rec, blob);
@@ -2232,6 +2686,8 @@ function fillSelects() {
   $('#language').innerHTML = LANGS.map(([c, n]) => `<option value="${c}">${esc(n)}</option>`).join('');
   $('#llmProvider').innerHTML = Object.entries(LLMS).map(([k, v]) => `<option value="${k}">${esc(v.name)}</option>`).join('');
   $('#subFont').innerHTML = FONTS.map(f => `<option value="${esc(f)}">${esc(f)}</option>`).join('');
+  $('#motion').innerHTML = [['auto', 'Tự động thông minh'], ...MOTIONS].map(([v, n]) => `<option value="${v}">${esc(n)}</option>`).join('');
+  $('#subjectMode').innerHTML = [['auto', 'Tự động đổi kiểu'], ...SUBJECT_MODES].map(([v, n]) => `<option value="${v}">${esc(n)}</option>`).join('');
 }
 function bindSettings() {
   $$('[data-k]').forEach(el => {
@@ -2259,19 +2715,24 @@ function syncUIFromS() {
 }
 let chipT = 0;
 function onSetting(k) {
+  if (k === 'localMode') { if (S.localMode === 'only' && S.source !== 'local') { S.source = 'local'; markSeg('source'); } if (S.localMode !== 'only' && S.source === 'local') { S.source = S.pexelsKey ? 'pexels' : S.pixabayKey ? 'pixabay' : 'ai'; markSeg('source'); } saveSettings(); localChanged(); }
+  if (k === 'source') { if (S.source === 'local' && S.localMode !== 'only') { S.localMode = 'only'; markSeg('localMode'); } if (S.source !== 'local' && S.localMode === 'only') { S.localMode = 'first'; markSeg('localMode'); } saveSettings(); if (LOCAL.length) localChanged(); }
+  if (k === 'localFromStart') redrawStill();
   if (k === 'aspect') { setScreenAspect(); if (PJ.scenes.length) { buildTimelineSafe(); } }
   if (k === 'ttsProvider' || k === 'language') fillVoices();
   if (k === 'musicMode') $('#uploadMusicBox').classList.toggle('hide', S.musicMode !== 'upload');
   if (k === 'subPos') $('#subPosYBox').classList.toggle('hide', S.subPos !== 'custom');
   if (k === 'llmProvider') { const c = LLMS[S.llmProvider]; $('#llmModel').placeholder = c.model || 'tên mô hình'; $('#llmBaseBox').classList.toggle('hide', S.llmProvider !== 'custom' && !S.llmBase); $('#llmBase').placeholder = c.base || 'https://…/v1'; }
   if (k === 'language') PJ.lang = S.language;
-  if (['subSize', 'subLines', 'subWords', 'subFont', 'subUpper', 'subMode', 'subOn', 'subColor', 'subHi', 'subStroke', 'subStrokeW', 'subBg', 'subPos', 'subPosY', 'dim', 'titleCard', 'handle', 'progressBar', 'fit', 'imgMotion', 'transition', 'transDur', 'clipDur', 'concat'].includes(k)) redrawStill();
+  if (['subSize', 'subLines', 'subWords', 'subFont', 'subUpper', 'subMode', 'subOn', 'subColor', 'subHi', 'subStroke', 'subStrokeW', 'subBg', 'subPos', 'subPosY', 'dim', 'titleCard', 'handle', 'progressBar', 'fit', 'motion', 'motionStrength', 'motionVideo', 'subjectMode', 'beatSync', 'transition', 'transDur', 'clipDur', 'concat'].includes(k)) redrawStill();
+  if (k === 'subjectFx' || (k === 'fit' && S.subjectFx)) prepSubjectsPreview();
+  if (k === 'subjectFx') $('#subjectMode').disabled = !S.subjectFx;
   clearTimeout(chipT); chipT = setTimeout(updateChips, 250);
   updateSummaries();
 }
 function updateSummaries() {
   const srcName = { pexels: 'Pexels', pixabay: 'Pixabay', both: 'Pexels + Pixabay', ai: 'Ảnh AI', aiapi: 'Ảnh AI API', local: 'Tệp của tôi', proc: 'Nền động' }[S.source];
-  $('#sumVideo').textContent = `${srcName} · ${S.aspect} · ${S.quality}p · clip ${S.clipDur}s · ${$('#transition').selectedOptions[0]?.textContent || ''}`;
+  $('#sumVideo').textContent = `${LOCAL.length ? LOCAL.length + ' tệp của bạn + ' : ''}${srcName} · ${S.aspect} · ${S.quality}p · clip ${S.clipDur}s · ${$('#transition').selectedOptions[0]?.textContent || ''}`;
   const p = resolveTTS(); const vn = voicesFor(p).find(v => v[0] === currentVoice(p))?.[1] || '';
   $('#sumVoice').textContent = p === 'none' ? 'Không lồng tiếng' : p === 'upload' ? 'Giọng của bạn' : `${({ edge: 'Edge TTS', piper: 'Piper', openai: 'OpenAI', eleven: 'ElevenLabs', gemini: 'Gemini', azure: 'Azure', pollinations: 'Pollinations' })[p]} · ${vn}`;
   $('#uploadVoiceBox').classList.toggle('hide', S.ttsProvider !== 'upload');
@@ -2294,7 +2755,8 @@ function updateChips() {
   const L = LLMS[S.llmProvider]; const needKey = L.key !== false && L.kind !== 'pollinations';
   chip('#chipLLM', needKey && !S.llmKey ? 'warn' : 'ok', 'AI: ' + L.name.split(' — ')[0].split(' (')[0]);
   const vs = { pexels: S.pexelsKey, pixabay: S.pixabayKey, both: S.pexelsKey || S.pixabayKey }[S.source];
-  chip('#chipVid', vs === undefined ? 'ok' : vs ? 'ok' : 'warn', ({ pexels: 'Pexels', pixabay: 'Pixabay', both: 'Pexels+Pixabay', ai: 'Ảnh AI', aiapi: 'Ảnh AI API', local: 'Tệp riêng', proc: 'Nền động' })[S.source] + (vs === '' ? ' (thiếu key)' : ''));
+  const srcLabel = ({ pexels: 'Pexels', pixabay: 'Pixabay', both: 'Pexels+Pixabay', ai: 'Ảnh AI', aiapi: 'Ảnh AI API', local: 'Tệp riêng', proc: 'Nền động' })[S.source];
+  chip('#chipVid', S.source === 'local' ? (LOCAL.length ? 'ok' : 'warn') : vs === undefined ? 'ok' : vs ? 'ok' : (LOCAL.length ? 'ok' : 'warn'), (LOCAL.length && S.source !== 'local' ? `${LOCAL.length} tệp + ` : '') + srcLabel + (S.source === 'local' ? ` (${LOCAL.length})` : vs === '' ? ' (thiếu key)' : ''));
   const t = resolveTTS();
   chip('#chipTTS', t === 'none' ? 'warn' : 'ok', 'Giọng: ' + ({ edge: 'Edge', piper: 'Piper', openai: 'OpenAI', eleven: 'ElevenLabs', gemini: 'Gemini', azure: 'Azure', pollinations: 'Pollinations', upload: 'tải lên', none: 'tắt' })[t]);
   chip('#chipWorker', hasWorker() ? 'ok' : '', hasWorker() ? 'Worker: đã nối' : 'Worker: chưa');
@@ -2356,7 +2818,7 @@ function renderScenes() {
       <div>
         <div class="no">Cảnh ${i + 1}<span class="d">${d.toFixed(1)}s</span>${s.audio ? '<span style="color:var(--ok)">● có giọng</span>' : ''}</div>
         <textarea data-f="text" rows="3">${esc(s.text)}</textarea>
-        <div class="kw"><input type="text" data-f="term" value="${esc(s.term)}" placeholder="từ khóa tìm hình (tiếng Anh)"></div>
+        <div class="kw"><input type="text" data-f="term" value="${esc(s.term)}" placeholder="từ khóa tìm hình (tiếng Anh)"><select data-f="motion" aria-label="Chuyển động của cảnh">${[['auto', 'Chuyển động: theo cài đặt chung'], ...MOTIONS].map(([v, n]) => `<option value="${v}"${(s.motion || 'auto') === v ? ' selected' : ''}>${esc(v === 'auto' ? n : 'Chuyển động: ' + n)}</option>`).join('')}</select></div>
         ${s.candidates?.length ? `<div class="strip">${s.candidates.slice(0, 16).map(c => `<img src="${esc(c.thumb)}" data-c="${esc(c.id)}" class="${s.media.some(x => x.id === c.id) ? 'on' : ''}" title="${esc(c.src + ' · ' + (c.credit || ''))}" loading="lazy" alt="">`).join('')}</div>` : ''}
         <div class="acts">
           <button class="btn sm" data-a="find"><svg class="i"><use href="#i-swap"/></svg>Đổi hình</button>
@@ -2375,6 +2837,7 @@ function bindScenes() {
   box.addEventListener('change', e => {
     const card = e.target.closest('.scene'); if (!card) return; const s = PJ.scenes[+card.dataset.i];
     if (e.target.dataset.f === 'text') { s.text = e.target.value.trim(); s.audioSig = ''; scenesChanged(); }
+    if (e.target.dataset.f === 'motion') { s.motion = e.target.value; redrawStill(); return; }
     if (e.target.dataset.f === 'term') { s.term = e.target.value.trim(); s.prompt = s.term + ', ' + (PJ.topic || ''); s.mediaSig = ''; s.candidates = []; scenesChanged(); }
   });
   box.addEventListener('click', async e => {
@@ -2390,7 +2853,7 @@ function bindScenes() {
     if (a === 'up' && i > 0) { [PJ.scenes[i - 1], PJ.scenes[i]] = [PJ.scenes[i], PJ.scenes[i - 1]]; scenesChanged(); renderScenes(); }
     if (a === 'down' && i < PJ.scenes.length - 1) { [PJ.scenes[i + 1], PJ.scenes[i]] = [PJ.scenes[i], PJ.scenes[i + 1]]; scenesChanged(); renderScenes(); }
     if (a === 'del') { PJ.scenes.splice(i, 1); scenesChanged(); renderScenes(); }
-    if (a === 'file') { const f = document.createElement('input'); f.type = 'file'; f.accept = 'video/*,image/*'; f.onchange = async () => { const file = f.files[0]; if (!file) return; try { const m = await materialize({ id: 'lc' + uid(), kind: /video/.test(file.type) ? 'video' : 'image', blob: file, src: 'Tệp của bạn', credit: '' }); s.media = [m]; s.mediaSig = 'manual'; renderScenes(); redrawStill(); } catch (er) { toast(er.message, 'err'); } }; f.click(); }
+    if (a === 'file') { const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*,video/*'; f.multiple = true; f.onchange = () => setSceneFiles(s, [...f.files]); f.click(); }
     if (a === 'find') {
       const b = e.target.closest('button'); b.disabled = true; b.lastChild.textContent = 'Đang tìm…';
       try {
@@ -2409,6 +2872,41 @@ function bindScenes() {
       } catch (er) { toast(er.message, 'err', 6000); }
     }
   });
+}
+
+// ================= MOTION PREVIEW =================
+let subjT = 0;
+function prepSubjectsPreview() {
+  clearTimeout(subjT);
+  if (!S.subjectFx) { $('#fxNote').textContent = ''; redrawStill(); return; }
+  if (S.fit !== 'cover') { $('#fxNote').textContent = 'Nhân vật nổi chỉ chạy khi “Khớp khung” là “Cắt đầy khung”.'; return; }
+  subjT = setTimeout(async () => {
+    const n = PJ.scenes.flatMap(s => s.media).filter(m => m.kind === 'image' && m.bmp).length;
+    if (!n) { $('#fxNote').textContent = 'Sẽ tách nhân vật trong các ảnh khi xuất video.'; return; }
+    $('#fxNote').textContent = 'Đang tách nhân vật…';
+    const r = await ensureSubjects(PJ).catch(e => (log(e.message, 'w'), ''));
+    $('#fxNote').textContent = r ? `Đã tách: ${r}` : (SEG.lastError && !SEG.okCount ? 'Không tải được bộ tách nền — dùng chuyển động thường.' : 'Không thấy chủ thể rõ trong ảnh.');
+    redrawStill();
+  }, 300);
+}
+async function actFxPreview() {
+  if (R.state !== 'idle' || RUN.busy) return;
+  audioCtx().resume();
+  if (PJ.scenes.length) { await ensureSubjects(PJ).catch(() => { }); return actPreview(); }
+  if (!LOCAL.length) return toast('Thêm ảnh/video của bạn hoặc chia cảnh trước để xem thử', 'warn');
+  const demo = newProject(''); demo.lang = S.language;
+  for (const l of LOCAL.slice(0, 8)) { const s = newScene(''); try { s.media = [await materialize({ ...l })]; } catch { continue; } s.mediaSig = 'manual'; demo.scenes.push(s); }
+  if (!demo.scenes.length) return;
+  $('#fxNote').textContent = S.subjectFx ? 'Đang tách nhân vật…' : '';
+  await ensureSubjects(demo).then(r => { if (S.subjectFx) $('#fxNote').textContent = r ? `Đã tách: ${r}` : 'Không thấy chủ thể rõ trong ảnh.'; }).catch(() => { });
+  if (S.musicMode !== 'none') { const preset = S.musicMode === 'preset' ? S.musicPreset : 'upbeat'; demo.musicPick = preset; }
+  buildTimeline(demo); await ensureMusic(demo).catch(() => { }); buildTimeline(demo);
+  let mix = null; try { mix = await buildMix(demo); } catch { }
+  R.setup(demo); setScreenAspect(); showCanvas(); $('#scrub').classList.add('hide');
+  $('#btnStop').disabled = false; $('#btnPreview').disabled = true; $('#monState').textContent = 'Xem thử chuyển động';
+  const keepTitle = S.titleCard; S.titleCard = false;
+  try { await R.play({ mix, onTick: t => { $('#monTC').textContent = `${fmtT(t)} / ${fmtT(demo.total)}`; } }); }
+  finally { S.titleCard = keepTitle; demo.scenes.forEach(s => releaseMedia(s.media)); $('#btnStop').disabled = !RUN.busy; $('#btnPreview').disabled = RUN.busy; $('#monState').textContent = 'Sẵn sàng'; if (PJ.scenes.length) { R.setup(PJ); } }
 }
 
 // ================= HISTORY VIEW =================
@@ -2489,7 +2987,7 @@ async function actRenderStoryboard() {
   await withRun('Xuất từ các cảnh', async () => {
     stepDone('script', 'từ cảnh'); stepDone('scenes', PJ.scenes.length + ' cảnh');
     stepStart('voice'); stepDone('voice', await ensureVoice(PJ)); chk(); buildTimeline(PJ);
-    stepStart('media'); const metaP = ensureMeta(PJ); stepDone('media', await ensureMedia(PJ)); await metaP; chk();
+    stepStart('media'); const metaP = ensureMeta(PJ); const mn = await ensureMedia(PJ); const sn = await ensureSubjects(PJ); stepDone('media', mn + (sn ? ' · ' + sn : '')); await metaP; chk();
     stepStart('music'); buildTimeline(PJ); stepDone('music', await ensureMusic(PJ)); PJ.mix = await buildMix(PJ); chk();
     stepStart('render'); const blob = await renderProject(PJ); stepDone('render', fmtBytes(blob.size));
     stepStart('save'); const rec = await saveToHistory(PJ, blob); stepDone('save', 'đã lưu'); showResult(rec, blob, PJ); toast('Hoàn tất', 'ok');
@@ -2576,7 +3074,84 @@ function dropZone(zone, input, onFiles) {
   zone.addEventListener('drop', e => { e.preventDefault(); zone.classList.remove('over'); if (e.dataTransfer.files.length) onFiles([...e.dataTransfer.files]); });
 }
 function renderLocal() {
-  $('#localThumbs').innerHTML = LOCAL.map(l => `<div class="t" title="${esc(l.name)}"><img src="${esc(l.thumb || '')}" alt=""><button data-rm="${esc(l.id)}">×</button></div>`).join('');
+  $('#localThumbs').innerHTML = LOCAL.map((l, i) => `<div class="lt" data-id="${esc(l.id)}" title="${esc(l.name)}">${l.thumb ? `<img src="${esc(l.thumb)}" alt="">` : ''}<span class="no">${i + 1}</span><button data-rm aria-label="Bỏ ${esc(l.name)}"><svg class="i"><use href="#i-x"/></svg></button><div class="bot"><button data-mv="-1" aria-label="Đưa lên trước"><svg class="i"><use href="#i-left"/></svg></button><span>${l.kind === 'video' ? '▶ ' + fmtT(l.dur) : 'Ảnh'}</span><button data-mv="1" aria-label="Đưa ra sau"><svg class="i"><use href="#i-right"/></svg></button></div></div>`).join('');
+  $('#localOpts').classList.toggle('hide', !LOCAL.length);
+  const vids = LOCAL.filter(l => l.kind === 'video').length;
+  $('#localStat').textContent = LOCAL.length ? `${vids} video · ${LOCAL.length - vids} ảnh · ${fmtBytes(LOCAL.reduce((a, l) => a + (l.size || 0), 0))}` : '';
+  updateChips(); updateSummaries();
+}
+function localChanged() { PJ.scenes.forEach(s => { if (s.mediaSig !== 'manual') s.mediaSig = ''; }); renderLocal(); }
+let LOCAL_BUSY = false;
+async function handleLocalFiles(files, sort = false) {
+  files = [...files].filter(Boolean); if (!files.length) return;
+  if (LOCAL_BUSY) return toast('Đang đọc tệp, chờ chút nhé', 'warn');
+  if (sort) files.sort(natSort);
+  LOCAL_BUSY = true; const pr = $('#localProg'); pr.classList.remove('hide');
+  const det = $('#localBox').closest('details'); if (det && !det.open) det.open = true;
+  try {
+    const res = await addLocalFiles(files, (i, n, name) => { pr.querySelector('i').style.width = Math.round(i / n * 100) + '%'; pr.querySelector('span').textContent = `Đang đọc ${i}/${n} · ${name}`; });
+    if (res.media) toast(`Đã thêm ${res.media} tệp — dùng cho ${S.source === 'local' || S.localMode === 'only' ? 'toàn bộ video' : S.localMode === 'spread' ? 'các cảnh rải đều' : 'các cảnh đầu tiên'}`, 'ok', 4500);
+    if (res.audio) {
+      try { const buf = await decodeAudio(res.audio); UPLOADED_MUSIC = { buffer: buf, name: res.audio.name }; PJ.musicSig = ''; S.musicMode = 'upload'; saveSettings(); markSeg('musicMode'); onSetting('musicMode'); $('#dropMusic').textContent = `✓ ${res.audio.name} · ${fmtT(buf.duration)}`; toast(`Đã đặt “${res.audio.name}” làm nhạc nền`, 'ok', 4500); }
+      catch (e) { toast('Không đọc được tệp nhạc: ' + e.message, 'err'); }
+    }
+    if (res.text) { const txt = (await res.text.text()).trim(); if (txt) { $('#script').value = txt.slice(0, 20000); updateScriptStat(); toast(`Đã đưa nội dung “${res.text.name}” vào kịch bản`, 'ok', 4500); } }
+    if (res.skipped.length) toast(`Bỏ qua ${res.skipped.length} tệp — ${res.skipped.slice(0, 2).join(' · ')}`, 'warn', 9000);
+    if (!res.media && !res.audio && !res.text && !res.skipped.length) toast('Các tệp này đã có trong danh sách', 'info');
+  } finally { LOCAL_BUSY = false; pr.classList.add('hide'); localChanged(); }
+}
+function bindLocalPicker() {
+  const coarse = matchMedia('(pointer: coarse)').matches;
+  const iOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const canDir = 'webkitdirectory' in document.createElement('input');
+  $('#pickCamera').classList.toggle('hide', !coarse);
+  $('#pickFolder').classList.toggle('hide', coarse || iOS || !canDir);
+  if (coarse) { $('#pickGalleryTxt').textContent = 'Thư viện / Tệp'; $('#dropLocalTitle').textContent = 'Chạm để chọn ảnh, video trong máy'; $('#dropLocalExtra').textContent = ' — chọn được nhiều tệp cùng lúc'; }
+  const open = id => () => $(id).click();
+  $('#pickGallery').onclick = open('#fileLocal'); $('#pickCamera').onclick = open('#fileCamera'); $('#pickFolder').onclick = open('#fileFolder');
+  for (const id of ['#fileLocal', '#fileCamera', '#fileFolder']) $(id).addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; handleLocalFiles(f, id === '#fileFolder'); });
+  const dz = $('#dropLocal');
+  dz.addEventListener('click', open('#fileLocal'));
+  dz.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#fileLocal').click(); } });
+  $('#localThumbs').addEventListener('click', e => {
+    const card = e.target.closest('.lt'); if (!card) return; const i = LOCAL.findIndex(l => l.id === card.dataset.id); if (i < 0) return;
+    if (e.target.closest('[data-rm]')) { URL.revokeObjectURL(LOCAL[i].url); LOCAL.splice(i, 1); }
+    const mv = e.target.closest('[data-mv]'); if (mv) { const j = i + +mv.dataset.mv; if (j >= 0 && j < LOCAL.length) [LOCAL[i], LOCAL[j]] = [LOCAL[j], LOCAL[i]]; }
+    localChanged();
+  });
+  $('#localClear').onclick = () => { LOCAL.forEach(l => URL.revokeObjectURL(l.url)); LOCAL.length = 0; localChanged(); toast('Đã bỏ tất cả tệp', 'info'); };
+  // drag & drop anywhere: files (and whole folders) dropped on the page land here; on a scene card they replace that scene's picture
+  let depth = 0;
+  const hasFiles = e => [...(e.dataTransfer?.types || [])].includes('Files');
+  window.addEventListener('dragenter', e => { if (!hasFiles(e)) return; depth++; dz.classList.add('over'); });
+  window.addEventListener('dragleave', () => { if (--depth <= 0) { depth = 0; dz.classList.remove('over'); } });
+  window.addEventListener('dragover', e => { if (hasFiles(e)) e.preventDefault(); });
+  window.addEventListener('drop', async e => {
+    if (!hasFiles(e)) return; e.preventDefault(); depth = 0; dz.classList.remove('over');
+    if (e.target.closest('#dropVoice,#dropMusic')) return;
+    const entries = [...(e.dataTransfer.items || [])].map(it => it.kind === 'file' && it.webkitGetAsEntry ? it.webkitGetAsEntry() : null).filter(Boolean);
+    const flat = [...e.dataTransfer.files];
+    const hasDir = entries.some(en => en.isDirectory);
+    const files = hasDir ? await filesFromEntries(entries) : flat;
+    const card = e.target.closest('.scene');
+    if (card && !hasDir) { const s = PJ.scenes[+card.dataset.i]; if (s) return setSceneFiles(s, files); }
+    handleLocalFiles(files, hasDir);
+  });
+  document.addEventListener('paste', e => {
+    const files = [...(e.clipboardData?.files || [])].filter(f => fileKind(f) === 'image' || fileKind(f) === 'video');
+    if (!files.length) return; e.preventDefault();
+    handleLocalFiles(files.map((f, i) => f.name && f.name !== 'image.png' ? f : new File([f], `anh-dan-${Date.now()}-${i}.${(f.type.split('/')[1] || 'png').replace('jpeg', 'jpg')}`, { type: f.type })));
+  });
+}
+async function setSceneFiles(s, files) {
+  const ms = [];
+  for (const f of files) {
+    const kind = fileKind(f); if (kind !== 'image' && kind !== 'video') continue;
+    try { ms.push(await materialize({ id: 'lc' + uid(), kind, blob: f, name: f.name, size: f.size, src: 'Tệp của bạn', credit: '', local: true })); } catch (er) { toast(`${f.name}: ${er.message}`, 'err', 7000); }
+  }
+  if (!ms.length) return;
+  releaseMedia(s.media, ms); s.media = ms.slice(0, 6); s.mediaSig = 'manual';
+  renderScenes(); redrawStill(); toast(`Đã đặt ${ms.length} tệp cho cảnh ${PJ.scenes.indexOf(s) + 1}`, 'ok');
 }
 async function btnBusy(btn, fn) { const html = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<span class="hint" style="color:inherit">Đang xử lý…</span>'; try { return await fn(); } catch (e) { toast(e.message, 'err', 6500); } finally { btn.disabled = false; btn.innerHTML = html; } }
 
@@ -2588,6 +3163,7 @@ setScreenAspect();
 $('#topic').value = S.topic || '';
 fillVoices(); updateChips(); updateSummaries(); renderScenes(); renderLocal();
 ['musicMode', 'subPos', 'llmProvider'].forEach(onSetting);
+$('#subjectMode').disabled = !S.subjectFx;
 refreshHistory();
 detectWorker().then(async ok => {
   updateChips(); fillVoices();
@@ -2631,8 +3207,7 @@ $('#btnTerms').onclick = () => btnBusy($('#btnTerms'), async () => {
 });
 
 // local media
-dropZone($('#dropLocal'), $('#fileLocal'), async files => { toast(`Đang đọc ${files.length} tệp…`, 'info', 1500); await addLocalFiles(files); renderLocal(); PJ.scenes.forEach(s => s.mediaSig = ''); });
-$('#localThumbs').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (!b) return; const i = LOCAL.findIndex(l => l.id === b.dataset.rm); if (i >= 0) { URL.revokeObjectURL(LOCAL[i].url); LOCAL.splice(i, 1); } renderLocal(); PJ.scenes.forEach(s => s.mediaSig = ''); });
+bindLocalPicker();
 
 // voice
 dropZone($('#dropVoice'), $('#fileVoice'), async ([f]) => {
@@ -2699,7 +3274,7 @@ $('#btnSplit').onclick = () => btnBusy($('#btnSplit'), async () => {
 });
 $('#btnFindAll').onclick = () => btnBusy($('#btnFindAll'), async () => {
   if (!PJ.scenes.length) throw new Error('Chưa có cảnh'); RUN.cancel = false;
-  progReset('Tìm hình'); stepStart('media'); await ensureMedia(PJ); stepDone('media'); renderScenes(); buildTimelineSafe(); toast('Đã có hình cho mọi cảnh', 'ok');
+  progReset('Tìm hình'); stepStart('media'); await ensureMedia(PJ); const sn = await ensureSubjects(PJ); stepDone('media', sn); renderScenes(); buildTimelineSafe(); redrawStill(); toast('Đã có hình cho mọi cảnh', 'ok');
 });
 $('#btnVoiceAll').onclick = () => btnBusy($('#btnVoiceAll'), async () => {
   if (!PJ.scenes.length) throw new Error('Chưa có cảnh'); audioCtx().resume(); RUN.cancel = false;
@@ -2707,6 +3282,7 @@ $('#btnVoiceAll').onclick = () => btnBusy($('#btnVoiceAll'), async () => {
 });
 $('#btnAddScene').onclick = () => { PJ.scenes.push(newScene('Nội dung cảnh mới.', PJ.topicTerm || '')); scenesChanged(); renderScenes(); };
 $('#btnRenderSb').onclick = actRenderStoryboard;
+$('#btnFxPreview').onclick = actFxPreview;
 
 // batch
 $('#btnBatch').onclick = () => { BATCH.tasks = BATCH.tasks.filter(t => t.st !== 'Xong'); if (BATCH.tasks.length && !BATCH.fromFile) BATCH.tasks = []; actBatch(); };
@@ -2760,7 +3336,7 @@ window.addEventListener('beforeunload', e => { if (RUN.busy) { e.preventDefault(
 // first still frame placeholder
 (function idle() { const c = R.ctx, W = R.cv.width, H = R.cv.height; drawProc(c, W, H, 2, 1); })();
 // handle for power users / debugging from the console
-window.XVA = { get S() { return S; }, get project() { return PJ; }, get last() { return LAST; }, R, DB, version: '1.0.0' };
+window.XVA = { get S() { return S; }, get project() { return PJ; }, get last() { return LAST; }, get local() { return LOCAL; }, localAssignment, R, DB, version: '1.2.0' };
 
 </script>
 </body>
