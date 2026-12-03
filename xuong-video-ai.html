@@ -119,6 +119,18 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .thumbs .t img,.thumbs .t video{width:100%;height:100%;object-fit:cover;display:block}
 .thumbs .t button{position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff;cursor:pointer;font-size:13px;line-height:1}
 
+/* sub panels */
+.subbox{margin-top:14px;padding:12px 14px;border:1px solid var(--line2);border-radius:12px;background:rgba(255,255,255,.015)}
+.subbox .chk span b{color:var(--ink)}
+.subbox .chk{align-items:flex-start}
+.subbox .chk input{margin-top:2px}
+.avrow{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:600px){.avrow{grid-template-columns:minmax(0,1fr)}}
+.avatar-pick{width:120px;height:120px;border-radius:50%;border:1.5px dashed var(--line2);display:grid;place-items:center;text-align:center;font-size:12.5px;color:var(--mute);cursor:pointer;overflow:hidden;background:var(--bg2);padding:10px}
+.avatar-pick img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.avatar-pick.has{padding:0;border-style:solid;border-color:var(--rec)}
+.lt [data-more]{position:absolute;right:38px;top:4px}
+.hcard .kind{position:absolute;left:8px;top:8px;font-size:11px;font-weight:800;background:rgba(0,0,0,.72);padding:2px 7px;border-radius:6px}
 /* motion effects */
 .fxbox{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line2)}
 .fxbox .chk span b{color:var(--ink)}
@@ -373,7 +385,8 @@ table.q td.st{white-space:nowrap}
         <button data-val="only">Chỉ tệp của tôi<small>lặp lại nếu thiếu</small></button>
        </div>
        <label class="chk"><input type="checkbox" data-k="localFromStart"> Video của bạn phát từ đầu (không cắt đoạn ngẫu nhiên)</label>
-       <div class="row"><button class="btn sm ghost" id="localClear" type="button"><svg class="i"><use href="#i-x"/></svg>Xóa tất cả tệp</button><span class="hint">Tệp chỉ đọc trên máy bạn, không gửi lên đâu cả. Tải lại trang thì cần chọn lại.</span></div>
+       <label class="chk"><input type="checkbox" data-k="rememberLocal"> Nhớ tệp trên máy này (mở lại trang không cần chọn lại)</label>
+       <div class="row"><button class="btn sm ghost" id="localClear" type="button"><svg class="i"><use href="#i-x"/></svg>Xóa tất cả tệp</button><span class="hint">Tệp nằm trên máy bạn; chỉ gửi lên Muapi khi bạn dùng công cụ AI (nút ⋯ trên ảnh nhỏ).</span></div>
       </div>
      </div>
      <div class="f mt"><span class="lbl">Nguồn hình tự động (dùng khi không có hoặc thiếu tệp của bạn)</span>
@@ -383,8 +396,37 @@ table.q td.st{white-space:nowrap}
        <button data-val="both">Pexels + Pixabay<small>trộn</small></button>
        <button data-val="ai">Ảnh AI<small>Pollinations</small></button>
        <button data-val="aiapi">Ảnh AI API<small>OpenAI tương thích</small></button>
+       <button data-val="muapi">AI Studio<small>Muapi: ảnh &amp; video AI</small></button>
        <button data-val="local">Chỉ tệp của tôi<small>không lấy nguồn khác</small></button>
        <button data-val="proc">Nền động<small>offline</small></button>
+      </div>
+     </div>
+     <div id="muBox" class="subbox hide">
+      <span class="lbl">AI Studio (Muapi.ai) — tạo hình riêng cho từng cảnh</span>
+      <div class="seg" data-seg="muMode">
+       <button data-val="image">Ảnh AI<small>rẻ, nhanh</small></button>
+       <button data-val="i2v">Ảnh → video AI<small>nhân vật cử động thật</small></button>
+       <button data-val="video">Video AI từ chữ<small>text → video</small></button>
+      </div>
+      <div class="grid">
+       <div class="f"><label for="muImageModel">Mô hình ảnh</label><select id="muImageModel" data-k="muImageModel"></select></div>
+       <div class="f"><label for="muVideoModel">Mô hình video</label><select id="muVideoModel" data-k="muVideoModel"></select></div>
+       <div class="f"><label for="muMaxVideo">Số cảnh làm video AI tối đa <output data-v="muMaxVideo"></output></label><input type="range" id="muMaxVideo" data-k="muMaxVideo" min="0" max="20" step="1"></div>
+      </div>
+      <p class="hint" id="muNote">Mỗi lần tạo trừ credit trong tài khoản Muapi của bạn. Cảnh vượt giới hạn video dùng ảnh AI + hiệu ứng chuyển động. Yêu cầu giống hệt được lấy lại từ thư viện, không tính tiền lần hai.</p>
+      <span class="lbl" style="margin-top:12px">Nhân vật / sản phẩm nhất quán (tùy chọn)</span>
+      <div class="drop" id="dropRefs" role="button" tabindex="0"><b>Thả 1–4 ảnh của nhân vật hoặc sản phẩm</b><span class="hint">Mọi ảnh AI sẽ giữ đúng khuôn mặt, trang phục, sản phẩm này</span></div>
+      <input type="file" id="fileRefs" accept="image/*" multiple class="hide">
+      <div class="lgrid" id="refThumbs"></div>
+      <div class="grid"><div class="f"><label for="muEditModel">Mô hình giữ nhân vật</label><select id="muEditModel" data-k="muEditModel"></select></div></div>
+     </div>
+     <div id="cineBox" class="subbox hide">
+      <label class="chk"><input type="checkbox" data-k="cineOn"> <span><b>Phong cách điện ảnh</b> — chọn máy quay, ống kính, tiêu cự, khẩu độ cho ảnh/video AI</span></label>
+      <div class="grid" id="cineGrid">
+       <div class="f"><label for="cineCamera">Máy quay</label><select id="cineCamera" data-k="cineCamera"></select></div>
+       <div class="f"><label for="cineLens">Ống kính</label><select id="cineLens" data-k="cineLens"></select></div>
+       <div class="f"><label for="cineFocal">Tiêu cự</label><select id="cineFocal" data-k="cineFocal"></select></div>
+       <div class="f"><label for="cineAperture">Khẩu độ</label><select id="cineAperture" data-k="cineAperture"></select></div>
       </div>
      </div>
      <div class="f mt"><span class="lbl">Khung hình</span>
@@ -423,6 +465,7 @@ table.q td.st{white-space:nowrap}
        <div class="f"><label for="subjectMode">Kiểu nhân vật nổi</label><select id="subjectMode" data-k="subjectMode"></select></div>
       </div>
       <label class="chk"><input type="checkbox" data-k="subjectFx"> <span><b>Nhân vật nổi 2.5D</b> — AI tách người, con vật, đồ vật khỏi nền ảnh rồi cho chuyển động riêng (chạy trên máy, tải mô hình ~3 MB lần đầu; dùng với “Cắt đầy khung”)</span></label>
+      <label class="chk"><input type="checkbox" data-k="subjectMuapi"> Tách nền bằng AI Muapi (viền tóc nét hơn, tốn credit) thay vì chạy trên máy</label>
       <label class="chk"><input type="checkbox" data-k="motionVideo"> Thêm chuyển động nhẹ cho cả video (không chỉ ảnh)</label>
       <label class="chk"><input type="checkbox" data-k="beatSync"> Theo nhịp nhạc — nhún nhẹ và cắt cảnh khớp nhịp</label>
       <div class="row"><button class="btn sm" id="btnFxPreview" type="button"><svg class="i"><use href="#i-play"/></svg>Xem thử chuyển động</button><span class="hint" id="fxNote"></span></div>
@@ -461,6 +504,23 @@ table.q td.st{white-space:nowrap}
       <div class="drop" id="dropVoice">Bấm để chọn tệp giọng đọc</div>
       <input type="file" id="fileVoice" accept="audio/*,video/*" class="hide">
       <label class="chk"><input type="checkbox" data-k="whisper"> Căn phụ đề bằng Whisper (chạy trong trình duyệt, tải mô hình ~80 MB lần đầu)</label>
+     </div>
+     <div class="subbox" id="avatarBox">
+      <label class="chk"><input type="checkbox" data-k="avatarOn"> <span><b>Người dẫn AI (lip-sync)</b> — ảnh chân dung tự nói theo giọng đọc (Muapi)</span></label>
+      <div id="avatarOpts">
+       <div class="avrow">
+        <div class="avatar-pick" id="avatarPick" role="button" tabindex="0" aria-label="Chọn ảnh chân dung"><img id="avatarImg" alt="" class="hide"><span id="avatarTxt">Chọn ảnh chân dung</span></div>
+        <input type="file" id="fileAvatar" accept="image/*" class="hide">
+        <div class="grid" style="margin-top:0">
+         <div class="f"><label for="avatarModel">Mô hình</label><select id="avatarModel" data-k="avatarModel"></select></div>
+         <div class="f"><label for="avatarRes">Độ phân giải</label><select id="avatarRes" data-k="avatarRes"><option value="480p">480p</option><option value="720p">720p</option><option value="1080p">1080p</option></select></div>
+         <div class="f"><label for="avatarLayout">Bố cục</label><select id="avatarLayout" data-k="avatarLayout"><option value="pip">Khung tròn ở góc, suốt video</option><option value="full">Toàn màn hình, suốt video</option><option value="intro">Toàn màn hình ở cảnh mở đầu</option></select></div>
+         <div class="f"><label for="avatarPos">Góc khung tròn</label><select id="avatarPos" data-k="avatarPos"><option value="tl">Trên trái</option><option value="tr">Trên phải</option><option value="bl">Dưới trái</option><option value="br">Dưới phải</option></select></div>
+         <div class="f"><label for="avatarSize">Cỡ khung tròn <output data-v="avatarSize" data-u="%"></output></label><input type="range" id="avatarSize" data-k="avatarSize" min="20" max="50" step="2"></div>
+        </div>
+       </div>
+       <p class="hint">Dùng ảnh chính diện, rõ mặt. Giá tính theo độ dài giọng đọc — "cảnh mở đầu" rẻ nhất. Cần Worker + khóa Muapi.</p>
+      </div>
      </div>
      <div class="row mt">
       <button class="btn" id="btnVoiceTest"><svg class="i"><use href="#i-vol"/></svg>Nghe thử giọng</button>
@@ -513,8 +573,13 @@ table.q td.st{white-space:nowrap}
        <button data-val="random">Ngẫu nhiên</button>
        <button data-val="preset">Chọn bản</button>
        <button data-val="upload">Nhạc của tôi</button>
+       <button data-val="ai">Nhạc AI<small>Muapi</small></button>
        <button data-val="none">Không nhạc</button>
       </div></div>
+     <div id="musicAiBox" class="grid hide">
+      <div class="f"><label for="musicAiModel">Mô hình nhạc AI</label><select id="musicAiModel" data-k="musicAiModel"></select></div>
+      <div class="f wide"><label for="musicAiPrompt">Mô tả bản nhạc (để trống: tự viết theo chủ đề &amp; phong cách)</label><input type="text" id="musicAiPrompt" data-k="musicAiPrompt" placeholder="lofi piano ấm áp, nhịp chậm, không lời"></div>
+     </div>
      <div class="grid">
       <div class="f"><label for="musicPreset">Bản nhạc</label>
        <select id="musicPreset" data-k="musicPreset">
@@ -618,12 +683,23 @@ table.q td.st{white-space:nowrap}
      <input type="file" id="fileBatch" accept=".json,.jsonl,.txt,application/json" class="hide">
     </div>
     <p class="hint mt">Tệp JSON là một mảng, JSONL là mỗi dòng một đối tượng, tối đa 100 việc và 1 MiB. Mỗi việc cần <code>topic</code> hoặc <code>script</code>; có thể ghi đè cài đặt như <code>language</code>, <code>aspect</code>, <code>voice</code>, <code>source</code>, <code>musicPreset</code>, <code>terms</code>. Việc lỗi được bỏ qua và chạy tiếp.</p>
+    <div class="subbox" id="mkBox">
+     <span class="lbl">Biến thể quảng cáo — 1 sản phẩm thành nhiều video với các góc tiếp cận khác nhau</span>
+     <div class="grid">
+      <div class="f"><label for="mkProduct">Sản phẩm / dịch vụ</label><input type="text" id="mkProduct" placeholder="Bình giữ nhiệt Xanh 500 ml"></div>
+      <div class="f"><label for="mkAudience">Khách hàng mục tiêu</label><input type="text" id="mkAudience" placeholder="dân văn phòng, học sinh"></div>
+      <div class="f wide"><label for="mkPoints">Điểm nổi bật thật của sản phẩm</label><textarea id="mkPoints" rows="2" placeholder="giữ lạnh 24 giờ, inox 304, nắp chống tràn, giá 199k"></textarea></div>
+      <div class="f"><label for="mkCount">Số biến thể <output id="mkCountOut">4</output></label><input type="range" id="mkCount" min="2" max="8" step="1" value="4"></div>
+     </div>
+     <div class="row mt"><button class="btn" id="btnMarketing"><svg class="i"><use href="#i-spark"/></svg>AI viết biến thể &amp; chạy</button><span class="hint">AI chỉ dùng thông tin bạn nhập — không bịa đánh giá hay số liệu.</span></div>
+    </div>
     <div class="scroll"><table class="q" id="batchTable"><thead><tr><th>#</th><th>Chủ đề</th><th>Trạng thái</th><th>Thời lượng</th></tr></thead><tbody></tbody></table></div>
    </div>
   </div>
  </div>
 </section>
 
+<!-- marketing variants live in the batch view -->
 <!-- ================= HISTORY ================= -->
 <section class="view" id="v-history">
  <div class="sc-tools">
@@ -631,6 +707,9 @@ table.q td.st{white-space:nowrap}
   <button class="btn ghost" id="btnHistClear" style="margin-left:auto">Xóa toàn bộ lịch sử</button>
  </div>
  <div class="hist" id="histList"></div>
+ <div class="sc-tools" style="margin-top:30px"><h2 style="font-size:18px">Thư viện tệp &amp; kết quả AI</h2><span class="sum" id="libSum"></span><button class="btn ghost sm" id="btnLibClear" style="margin-left:auto">Xóa kết quả AI đã lưu</button></div>
+ <p class="hint" style="margin:-6px 0 12px">Ảnh, video, nhạc, người dẫn do AI tạo được lưu ở đây và dùng lại miễn phí khi bạn tạo lại đúng yêu cầu đó.</p>
+ <div class="hist" id="libList"></div>
 </section>
 
 <!-- ================= SETTINGS ================= -->
@@ -655,6 +734,12 @@ table.q td.st{white-space:nowrap}
      <div class="f"><label for="imgModel">Mô hình ảnh</label><input type="text" id="imgModel" data-k="imgModel" placeholder="gpt-image-1"></div>
      <div class="f wide"><label for="imgKey">Ảnh AI API — key (để trống sẽ dùng OpenAI key)</label><input type="password" id="imgKey" data-k="imgKey" autocomplete="off"></div>
      <div class="f wide"><div class="row"><button class="btn" id="btnTestMedia">Kiểm tra kho video</button><span class="hint" id="mediaNote"></span></div></div>
+    </div></div></div>
+
+   <div class="card"><div class="card-h"><span class="step">✦</span><div><h2>Muapi.ai — AI Studio</h2><div class="sub">Cùng nền tảng với Open-Generative-AI: ảnh, video, người dẫn lip-sync, nhạc, cắt clip, làm nét</div></div></div>
+    <div class="card-b"><div class="grid">
+     <div class="f wide"><label for="muapiKey">Khóa Muapi — <a href="https://muapi.ai/access-keys" target="_blank" rel="noopener">lấy khóa</a></label><input type="password" id="muapiKey" data-k="muapiKey" autocomplete="off" placeholder="dán giá trị khóa, không phải tên khóa"></div>
+     <div class="f wide"><div class="row"><button class="btn" id="btnTestMuapi">Kiểm tra &amp; xem số dư</button><span class="hint" id="muapiNote">Cần chạy app trên Worker. Chi phí trừ vào tài khoản Muapi của bạn.</span></div></div>
     </div></div></div>
   </div>
   <div>
@@ -713,6 +798,15 @@ table.q td.st{white-space:nowrap}
    <li>Mở địa chỉ <code>https://xuong-video.&lt;tên&gt;.workers.dev</code>: app chạy ngay trên Worker, tự bật Edge TTS và proxy — không cần dán gì thêm.</li>
    <li>(Tùy chọn) Settings → Variables → thêm <code>ACCESS_KEY</code> để chỉ bạn dùng được proxy; nhập cùng mật khẩu ở tab Cài đặt API.</li>
   </ol>
+  <h3>AI Studio (Muapi.ai) — tính năng từ Open-Generative-AI</h3>
+  <ul>
+   <li><b>Ảnh / video AI cho từng cảnh:</b> nguồn hình "AI Studio" — Seedream 5.0, Nano Banana 2, Midjourney v7…; video Seedance 2.0, Kling 2.6, Veo 3.1, Wan 2.6, Hailuo, LTX 2.3. Chế độ "Ảnh → video AI" làm nhân vật cử động thật.</li>
+   <li><b>Nhân vật nhất quán:</b> thả ảnh nhân vật/sản phẩm, mọi cảnh giữ đúng gương mặt, trang phục.</li>
+   <li><b>Phong cách điện ảnh:</b> máy quay, ống kính, tiêu cự, khẩu độ như Cinema Studio.</li>
+   <li><b>Người dẫn AI:</b> ảnh chân dung nói theo giọng đọc (Infinite Talk, LTX Lipsync, Wan S2V…).</li>
+   <li><b>Nhạc AI:</b> Lyria, MiniMax Music, Suno. <b>Cắt highlight AI</b> và <b>làm nét 4K</b>: nút ⋯ trên ảnh/video của bạn.</li>
+   <li>Cần khóa Muapi (muapi.ai/access-keys) và chạy app trên Worker. Kết quả được lưu trong Thư viện (tab Lịch sử) để dùng lại không mất tiền.</li>
+  </ul>
   <h3>Mẹo cho video đẹp</h3>
   <ul>
    <li>Chủ đề càng cụ thể, kịch bản càng hay: “3 lỗi khi pha cà phê phin” tốt hơn “cà phê”.</li>
@@ -772,6 +866,9 @@ const DEFAULTS = {
   pexelsKey: '', pixabayKey: '', pollinationsKey: '', openaiKey: '', elevenKey: '', geminiKey: '', geminiTtsModel: 'gemini-2.5-flash-preview-tts',
   azureKey: '', azureRegion: 'eastus', workerUrl: '', workerSecret: '', imgBase: '', imgKey: '', imgModel: '',
   source: 'pexels', aspect: '9:16', quality: '1080', clipDur: 4, speed: 1, transition: 'fade', transDur: 0.5, fit: 'cover', concat: 'scene', imgMotion: 'zoom', dim: 15, localMode: 'first', localFromStart: true, motion: 'auto', motionStrength: 1, motionVideo: true, subjectFx: false, subjectMode: 'auto', beatSync: true,
+  muapiKey: '', muMode: 'i2v', muImageModel: 'seedream-5.0', muEditModel: 'nano-banana-2-edit', muVideoModel: 'seedance2', muMaxVideo: 3, rememberLocal: true, subjectMuapi: false,
+  cineOn: false, cineCamera: 'Full-Frame Cine Digital', cineLens: 'Premium Modern Prime', cineFocal: '35', cineAperture: 'f/4',
+  avatarOn: false, avatarModel: 'infinitetalk-image-to-video', avatarRes: '720p', avatarLayout: 'pip', avatarPos: 'tl', avatarSize: 34, musicAiModel: 'lyria-2', musicAiPrompt: '',
   ttsProvider: 'auto', voice: '', rate: 0, pitch: 0, volume: 100, scenePause: 0.25, whisper: false,
   subOn: true, subMode: 'word', subFont: 'Be Vietnam Pro', subSize: 72, subPos: 'bottom', subPosY: 72, subColor: '#ffffff', subHi: '#ffd60a', subStroke: '#000000', subStrokeW: 7, subBg: 'none', subLines: 2, subUpper: false, subWords: 3,
   musicMode: 'random', musicPreset: 'lofi', musicVol: 22, duck: true,
@@ -789,24 +886,38 @@ const DB = {
   open() {
     if (this.db) return Promise.resolve(this.db);
     return new Promise((res, rej) => {
-      let r; try { r = indexedDB.open('xuong-video-ai', 1); } catch (e) { return rej(e); }
-      r.onupgradeneeded = () => { const d = r.result; if (!d.objectStoreNames.contains('videos')) d.createObjectStore('videos', { keyPath: 'id' }); };
+      let r; try { r = indexedDB.open('xuong-video-ai', 2); } catch (e) { return rej(e); }
+      r.onupgradeneeded = () => {
+        const d = r.result;
+        if (!d.objectStoreNames.contains('videos')) d.createObjectStore('videos', { keyPath: 'id' });
+        if (!d.objectStoreNames.contains('assets')) { const a = d.createObjectStore('assets', { keyPath: 'id' }); a.createIndex('key', 'key'); a.createIndex('kind', 'kind'); }
+      };
       r.onsuccess = () => { this.db = r.result; res(this.db); };
       r.onerror = () => rej(r.error);
     });
   },
-  async tx(mode, fn) {
+  async tx(mode, fn, store = 'videos') {
     const d = await this.open();
     return new Promise((res, rej) => {
-      const t = d.transaction('videos', mode), st = t.objectStore('videos'); let out;
+      const t = d.transaction(store, mode), st = t.objectStore(store); let out;
       Promise.resolve(fn(st)).then(v => out = v);
       t.oncomplete = () => res(out); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error);
     });
   },
+  req: r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }),
   put(v) { return this.tx('readwrite', st => { st.put(v); }); },
   del(id) { return this.tx('readwrite', st => { st.delete(id); }); },
   clear() { return this.tx('readwrite', st => { st.clear(); }); },
-  all() { return this.tx('readonly', st => new Promise(r => { const q = st.getAll(); q.onsuccess = () => r(q.result || []); })); }
+  all() { return this.tx('readonly', st => DB.req(st.getAll()).then(r => r || [])); }
+};
+// library of uploads + AI results (also the cache that avoids paying twice for the same generation)
+const ASSETS = {
+  async put(rec) { rec.id = rec.id || 'as' + uid(); rec.created = rec.created || Date.now(); rec.size = rec.blob?.size || rec.size || 0; await DB.tx('readwrite', st => { st.put(rec); }, 'assets'); return rec; },
+  async byKey(key) { if (!key) return null; return DB.tx('readonly', st => DB.req(st.index('key').get(key)), 'assets'); },
+  async get(id) { return DB.tx('readonly', st => DB.req(st.get(id)), 'assets'); },
+  async list(kind) { return DB.tx('readonly', st => DB.req(kind ? st.index('kind').getAll(kind) : st.getAll()), 'assets').then(r => r || []); },
+  async del(id) { return DB.tx('readwrite', st => { st.delete(id); }, 'assets'); },
+  async clearKinds(kinds) { const all = await this.list(); for (const a of all) if (kinds.includes(a.kind)) await this.del(a.id); }
 };
 
 // ================= NETWORK (direct → proxy fallback) =================
@@ -1616,8 +1727,8 @@ function drawProc(ctx, W, H, t, seed) {
 // ---------- acquire media for a scene ----------
 const SRC_DEAD = new Set();
 function sourceChain() {
-  const c = { pexels: ['pexels', 'pixabay', 'ai', 'proc'], pixabay: ['pixabay', 'pexels', 'ai', 'proc'], both: ['mix', 'ai', 'proc'], ai: ['ai', 'proc'], aiapi: ['aiapi', 'ai', 'proc'], local: ['local', 'proc'], proc: ['proc'] }[S.source] || ['proc'];
-  return c.filter(s => !SRC_DEAD.has(s) && (s !== 'pexels' || S.pexelsKey) && (s !== 'pixabay' || S.pixabayKey) && (s !== 'mix' || S.pexelsKey || S.pixabayKey));
+  const c = { pexels: ['pexels', 'pixabay', 'ai', 'proc'], pixabay: ['pixabay', 'pexels', 'ai', 'proc'], both: ['mix', 'ai', 'proc'], ai: ['ai', 'proc'], aiapi: ['aiapi', 'ai', 'proc'], muapi: ['muapi', 'ai', 'proc'], local: ['local', 'proc'], proc: ['proc'] }[S.source] || ['proc'];
+  return c.filter(s => !SRC_DEAD.has(s) && (s !== 'pexels' || S.pexelsKey) && (s !== 'pixabay' || S.pixabayKey) && (s !== 'mix' || S.pexelsKey || S.pixabayKey) && (s !== 'muapi' || MU.ready()));
 }
 async function candidatesFor(term, ar, srcName) {
   if (srcName === 'pexels') return searchPexels(term, ar);
@@ -1637,9 +1748,10 @@ async function acquireForScene(sc, need, used, ctx = {}) {
     try {
       if (src === 'proc') { while (got.length < need) got.push(procMedia(hashStr(sc.id + got.length) % 997, sc.term)); break; }
       if (src === 'local') { const pool = LOCAL.filter(l => !used.has(l.id)); const list = pool.length ? pool : LOCAL; for (const l of list.slice(0, need - got.length)) { used.add(l.id); got.push(await materialize({ ...l })); } continue; }
+      if (src === 'muapi') { got.push(...await muSceneMedia(sc, { topic: ctx.topic, note: ctx.note, takeVideoSlot: ctx.takeVideoSlot })); break; }
       if (src === 'ai' || src === 'aiapi') {
         while (got.length < need) {
-          const k = got.length; const prompt = (sc.prompt || sc.term || ctx.topic || 'cinematic scene') + (k ? `, different angle ${k}` : '') + ', cinematic lighting, highly detailed, no text';
+          const k = got.length; const prompt = cinePrompt((sc.prompt || sc.term || ctx.topic || 'cinematic scene') + (k ? `, different angle ${k}` : '')) + ', cinematic lighting, highly detailed, no text';
           const blob = src === 'ai' ? await genPollinationsImage(prompt, ar, hashStr(sc.id) % 100000 + k * 31) : await genApiImage(prompt, ar);
           got.push(await materialize({ id: 'ai' + uid(), kind: 'image', blob, src: src === 'ai' ? 'Ảnh AI' : 'Ảnh AI API', credit: 'AI' }));
         }
@@ -1658,8 +1770,9 @@ async function acquireForScene(sc, need, used, ctx = {}) {
         }
       }
     } catch (e) {
+      if (e.cancelled || RUN.cancel) throw e;
       log(`Nguồn ${src} lỗi cho "${sc.term}": ${e.message}`, 'w');
-      if (e.cors || /HTTP 40[13]|key/i.test(e.message)) { SRC_DEAD.add(src); log(`Tạm bỏ qua nguồn ${src} cho các cảnh còn lại`, 'w'); }
+      if (e.cors || [401, 402, 403].includes(e.status) || /HTTP 40[13]|key/i.test(e.message)) { SRC_DEAD.add(src); log(`Tạm bỏ qua nguồn ${src} cho các cảnh còn lại`, 'w'); }
     }
   }
   return got;
@@ -1901,6 +2014,15 @@ const SEG = {
     })().catch(e => { console.warn('[SEG]', e); SEG.lastError = e; if (!SEG.okCount) { SEG.dead = true; SEG.cache.delete(key); } return null; });
     this.cache.set(key, job); return job;
   },
+  // cut-out from an RGBA picture (e.g. Muapi background remover) instead of the in-browser model
+  cutFromAlpha(img, png) {
+    const iw = img.naturalWidth, ih = img.naturalHeight, s = Math.min(1, 384 / Math.max(iw, ih));
+    const w = Math.max(16, Math.round(iw * s)), h = Math.max(16, Math.round(ih * s));
+    const a = document.createElement('canvas'); a.width = w; a.height = h; const ax = a.getContext('2d'); ax.drawImage(png, 0, 0, w, h);
+    const d = ax.getImageData(0, 0, w, h).data, m = new Float32Array(w * h); for (let i = 0; i < m.length; i++) m[i] = d[i * 4 + 3] / 255;
+    const small = document.createElement('canvas'); small.width = w; small.height = h; small.getContext('2d').drawImage(img, 0, 0, w, h);
+    return this.build(img, m, w, h, false, small);
+  },
   blur(m, w, h, r) {
     const t = new Float32Array(m.length);
     for (let pass = 0; pass < 2; pass++) {
@@ -1944,6 +2066,272 @@ const SEG = {
     return { fg, bg, sh, cx: sx / cnt / w, cy: sy / cnt / h, box: [x0 / w, y0 / h, (x1 + 1) / w, (y1 + 1) / h], cov, person };
   }
 };
+
+// ================= MUAPI.AI — AI studio (same API as Open-Generative-AI) =================
+// submit POST /api/v1/{endpoint} → poll GET /api/v1/predictions/{id}/result → outputs[0]; uploads: POST /api/v1/upload_file
+const MU_API = 'https://api.muapi.ai/api/v1';
+const AR_ALL = ['1:1', '16:9', '9:16', '4:3', '3:4', '2:3', '3:2', '21:9'];
+const MU_T2I = [
+  { id: 'seedream-5.0', name: 'Seedream 5.0 — ByteDance', ar: AR_ALL, quality: 'basic' },
+  { id: 'nano-banana-2', name: 'Nano Banana 2 — Google', ar: ['1:1', '2:3', '3:2', '3:4', '4:3', '4:5', '5:4', '9:16', '16:9', '21:9'], res: true },
+  { id: 'midjourney-v7', name: 'Midjourney v7', ar: ['1:1', '16:9', '9:16', '3:4', '4:3', '21:9'] },
+  { id: 'ideogram-v3-t2i', name: 'Ideogram v3 — chữ trong ảnh đẹp', ar: ['1:1', '3:4', '4:3', '9:16', '16:9'] },
+  { id: 'qwen-image', name: 'Qwen Image — Alibaba', ar: ['16:9', '9:16', '1:1', '4:3', '3:4', '21:9', '9:21', '3:2', '2:3'] },
+  { id: 'gpt-image-1.5', name: 'GPT Image 1.5 — OpenAI', ar: ['1:1', '2:3', '3:2'], quality: 'medium' }
+];
+const MU_EDIT = [
+  { id: 'nano-banana-2-edit', name: 'Nano Banana 2 Edit — tối đa 14 ảnh mẫu', ar: ['1:1', '2:3', '3:2', '3:4', '4:3', '4:5', '5:4', '9:16', '16:9', '21:9'], res: true, max: 14 },
+  { id: 'seedream-5.0-edit', name: 'Seedream 5.0 Edit', ar: AR_ALL, quality: 'basic', max: 10 },
+  { id: 'gpt-image-1.5-edit', name: 'GPT Image 1.5 Edit', ar: ['1:1', '2:3', '3:2'], quality: 'medium', max: 10 }
+];
+const MU_VIDEO = [
+  { id: 'seedance2', name: 'Seedance 2.0 — ByteDance', t2v: 'seedance-v2.0-t2v', i2v: 'seedance-v2.0-i2v', i2vField: 'images_list', ar: ['16:9', '9:16', '4:3', '3:4'], dur: [5, 10, 15], quality: 'basic' },
+  { id: 'kling26', name: 'Kling 2.6 Pro', t2v: 'kling-v2.6-pro-t2v', i2v: 'kling-v2.6-pro-i2v', ar: ['16:9', '9:16', '1:1'], i2vAr: false, dur: [5, 10], sound: false },
+  { id: 'kling21', name: 'Kling 2.1 Standard — rẻ, chỉ ảnh → video', t2v: null, i2v: 'kling-v2.1-standard-i2v', ar: ['16:9', '9:16', '1:1'], dur: [5] },
+  { id: 'veo31', name: 'Veo 3.1 Fast — Google', t2v: 'veo3.1-fast-text-to-video', i2v: 'veo3.1-fast-image-to-video', ar: ['16:9', '9:16'], dur: [8], res: ['720p', '1080p'] },
+  { id: 'wan26', name: 'Wan 2.6 — Alibaba', t2v: 'wan2.6-text-to-video', i2v: 'wan2.6-image-to-video', ar: ['16:9', '9:16'], i2vAr: false, dur: [5, 10, 15], res: ['720p', '1080p'] },
+  { id: 'hailuo', name: 'MiniMax Hailuo', t2v: 'minimax-hailuo-02-standard-t2v', i2v: 'minimax-hailuo-2.3-standard-i2v', ar: null, dur: [6, 10], t2vRes: '768P' },
+  { id: 'ltx23', name: 'LTX 2.3 — nhanh', t2v: 'ltx-2.3-text-to-video', i2v: 'ltx-2.3-image-to-video', ar: ['16:9', '9:16'], i2vAr: false, res: ['720p', '1080p'] }
+];
+const MU_LIPSYNC = [
+  { id: 'infinitetalk-image-to-video', name: 'Infinite Talk', res: ['480p', '720p'], prompt: true },
+  { id: 'ltx-2.3-lipsync', name: 'LTX 2.3 Lipsync', res: ['480p', '720p', '1080p'], prompt: true },
+  { id: 'wan2.2-speech-to-video', name: 'Wan 2.2 Speech-to-Video', res: ['480p', '720p'], prompt: true },
+  { id: 'kling-v2-avatar-standard', name: 'Kling Avatar v2', res: null, prompt: true },
+  { id: 'omnihuman-1-5', name: 'OmniHuman 1.5', res: null, prompt: true }
+];
+const MU_MUSIC = [
+  { id: 'lyria-2', name: 'Google Lyria 2 — nhạc nền không lời', build: pr => ({ prompt: pr }) },
+  { id: 'lyria-3', name: 'Google Lyria 3', build: pr => ({ prompt: pr + ' Instrumental only, no vocals.' }) },
+  { id: 'minimax-music-3.0', name: 'MiniMax Music 3.0', build: pr => ({ prompt: pr, is_instrumental: true }) },
+  { id: 'suno-create-music', name: 'Suno V5', build: pr => ({ prompt: pr, style: pr.slice(0, 180), instrumental: true, model: 'V5' }) }
+];
+// Cinema Studio: camera body / lens / focal length / aperture → prompt language
+const CINE_CAMERA = { 'Modular 8K Digital': 'modular 8K digital cinema camera', 'Full-Frame Cine Digital': 'full-frame digital cinema camera', 'Grand Format 70mm Film': 'grand format 70mm film camera', 'Studio Digital S35': 'Super 35 studio digital camera', 'Classic 16mm Film': 'classic 16mm film camera', 'Premium Large Format Digital': 'premium large-format digital cinema camera' };
+const CINE_LENS = { 'Creative Tilt Lens': 'creative tilt lens effect', 'Compact Anamorphic': 'compact anamorphic lens', 'Extreme Macro': 'extreme macro lens', '70s Cinema Prime': '1970s cinema prime lens', 'Classic Anamorphic': 'classic anamorphic lens', 'Premium Modern Prime': 'premium modern prime lens', 'Warm Cinema Prime': 'warm-toned cinema prime lens', 'Swirl Bokeh Portrait': 'swirl bokeh portrait lens', 'Vintage Prime': 'vintage prime lens', 'Halation Diffusion': 'halation diffusion filter', 'Clinical Sharp Prime': 'ultra-sharp clinical prime lens' };
+const CINE_FOCAL = { 8: 'ultra-wide perspective', 14: 'wide-angle perspective', 24: 'wide-angle dynamic perspective', 35: 'natural cinematic perspective', 50: 'standard portrait perspective', 85: 'classic portrait perspective' };
+const CINE_APERTURE = { 'f/1.4': 'shallow depth of field, creamy bokeh', 'f/4': 'balanced depth of field', 'f/11': 'deep focus clarity, sharp foreground to background' };
+function cinePrompt(base) {
+  if (!S.cineOn) return base;
+  return [base, `shot on a ${CINE_CAMERA[S.cineCamera] || S.cineCamera}`, `using a ${CINE_LENS[S.cineLens] || S.cineLens} at ${S.cineFocal}mm (${CINE_FOCAL[S.cineFocal] || ''})`, `aperture ${S.cineAperture}`, CINE_APERTURE[S.cineAperture], 'cinematic lighting', 'natural color science', 'high dynamic range'].filter(Boolean).join(', ');
+}
+const stableJSON = o => JSON.stringify(o, Object.keys(o).sort());
+const UPLOADED_URL = new WeakMap();
+
+const MU = {
+  key: () => (S.muapiKey || '').trim(),
+  ready: () => !!(S.muapiKey || '').trim() && !!proxyBase(),
+  need() {
+    if (!this.key()) throw new Error('Chưa nhập khóa Muapi.ai (tab Cài đặt API)');
+    if (!proxyBase()) throw new Error('Muapi cần Cloudflare Worker — mở app từ địa chỉ Worker của bạn');
+  },
+  async req(path, opts = {}) {
+    this.need();
+    const r = await netFetch(MU_API + path, { ...opts, headers: { ...(opts.headers || {}), 'x-api-key': this.key() } }, 'proxy');
+    const txt = await r.text();
+    if (!r.ok) {
+      let m = txt.slice(0, 220); try { const j = JSON.parse(txt); m = j.detail || j.error || j.message || m; if (typeof m !== 'string') m = JSON.stringify(m); } catch { }
+      const e = new Error(`Muapi ${r.status}: ${r.status === 401 || r.status === 403 ? 'khóa không hợp lệ hoặc hết hạn' : r.status === 402 ? 'hết credit' : m}`); e.status = r.status; throw e;
+    }
+    try { return JSON.parse(txt); } catch { throw new Error('Muapi trả về dữ liệu lạ'); }
+  },
+  balance() { return this.req('/account/balance'); },
+  // run a model; identical requests reuse the saved result (no second charge)
+  async run(endpoint, payload, { timeoutMin = 10, onStatus, cacheKey } = {}) {
+    const key = cacheKey || 'mu:' + endpoint + ':' + stableJSON(payload);
+    const hit = await ASSETS.byKey(key).catch(() => null);
+    if (hit?.blob) { onStatus?.('dùng lại kết quả đã lưu'); return { blob: hit.blob, url: hit.meta?.url, urls: hit.meta?.urls || [hit.meta?.url], key, cached: true }; }
+    const sub = await this.req('/' + endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    const id = sub.request_id || sub.id; let res = sub;
+    if (id && !(sub.outputs && sub.outputs.length)) {
+      const t0 = Date.now();
+      for (; ;) {
+        chk(); await sleep(2500);
+        let r;
+        try { r = await this.req(`/predictions/${id}/result`); }
+        catch (e) { if ((!e.status || e.status >= 500) && Date.now() - t0 < timeoutMin * 60e3) continue; throw e; }
+        const st = String(r.status || '').toLowerCase();
+        onStatus?.(st || 'đang chờ', Math.round((Date.now() - t0) / 1000));
+        if (['completed', 'succeeded', 'success'].includes(st)) { res = r; break; }
+        if (['failed', 'error', 'cancelled', 'canceled'].includes(st)) throw new Error('Muapi: ' + (r.error?.message || r.error || r.message || 'tạo thất bại') + (r.cost?.refunded ? ' (đã hoàn credit)' : ''));
+        if (Date.now() - t0 > timeoutMin * 60e3) throw new Error(`Muapi quá ${timeoutMin} phút (mã ${id})`);
+      }
+    }
+    const urls = (res.outputs && res.outputs.length ? res.outputs : [res.url || res.output?.url || (Array.isArray(res.images) ? res.images[0] : null)]).filter(Boolean).map(u => typeof u === 'string' ? u : u.url).filter(Boolean);
+    if (!urls.length) throw new Error('Muapi không trả kết quả');
+    return { url: urls[0], urls, key, raw: res };
+  },
+  // download a result (and keep it in the library cache)
+  async fetch(out, kind, name, extra = {}) {
+    if (out.blob) return out;
+    const blob = await fetchBlob(out.url, { maxBytes: 500e6 });
+    try { await ASSETS.put({ key: out.key, kind, name, blob, meta: { url: out.url, urls: out.urls, ...extra } }); } catch { }
+    return { ...out, blob };
+  },
+  // the same file is uploaded once, even when several scenes ask for it at the same moment
+  upload(blob, name = 'file', onProg) {
+    if (UPLOADED_URL.has(blob)) return UPLOADED_URL.get(blob);
+    const job = (async () => {
+      if (blob.size > 95e6) throw new Error('Tệp lớn hơn 95 MB — Worker miễn phí không chuyển được, hãy cắt ngắn trước');
+      onProg?.('đang tải tệp lên Muapi…');
+      const fd = new FormData(); fd.append('file', blob, name);
+      const j = await this.req('/upload_file', { method: 'POST', body: fd });
+      const url = j.url || j.file_url || j.data?.url; if (!url) throw new Error('Muapi không trả link tệp');
+      return url;
+    })();
+    UPLOADED_URL.set(blob, job); job.catch(() => UPLOADED_URL.delete(blob));
+    return job;
+  }
+};
+function muAr(list, want) {
+  if (!list) return null; if (list.includes(want)) return want;
+  const near = { '9:16': ['2:3', '3:4', '9:21', '4:5'], '16:9': ['3:2', '4:3', '21:9'], '1:1': ['4:5', '3:4', '4:3', '2:3'] };
+  return (near[want] || []).find(a => list.includes(a)) || list[0];
+}
+const muT2I = () => MU_T2I.find(m => m.id === S.muImageModel) || MU_T2I[0];
+const muEdit = () => MU_EDIT.find(m => m.id === S.muEditModel) || MU_EDIT[0];
+const muVid = () => MU_VIDEO.find(m => m.id === S.muVideoModel) || MU_VIDEO[0];
+// reference images of a character / product used for every AI picture (consistent persona)
+const REFS = [];
+async function muRefUrls(note) { const out = []; for (const r of REFS) out.push(await MU.upload(r.blob, r.name || 'ref.jpg', note)); return out; }
+
+async function muImage(prompt, { variant = 0, note } = {}) {
+  const refs = REFS.length ? await muRefUrls(note) : [];
+  const m = refs.length ? muEdit() : muT2I();
+  const p = { prompt: (refs.length ? 'Keep exactly the same main character / product as in the reference images (face, outfit, colours, shape). ' : '') + prompt + (variant ? `, alternative take ${variant}` : '') };
+  if (m.ar) p.aspect_ratio = muAr(m.ar, S.aspect);
+  if (m.res) p.resolution = S.quality === '720' ? '1k' : '2k';
+  if (m.quality) p.quality = m.quality;
+  if (refs.length) p.images_list = refs.slice(0, m.max || 4);
+  const out = await MU.run(m.id, p, { timeoutMin: 6, onStatus: (st, s) => note?.(`ảnh AI ${m.name.split(' — ')[0]} · ${st}${s ? ' ' + s + 's' : ''}`), cacheKey: refs.length ? 'mu:' + m.id + ':' + stableJSON({ ...p, images_list: REFS.map(r => r.id) }) : undefined });
+  const r = await MU.fetch(out, 'ai-image', prompt.slice(0, 60), { model: m.id });
+  return { blob: r.blob, url: r.url, model: m.name };
+}
+async function muVideo(prompt, { imageUrl = null, imageBlob = null, dur = 5, note } = {}) {
+  const vm = muVid();
+  const endpoint = imageUrl || imageBlob ? vm.i2v : vm.t2v;
+  if (!endpoint) throw new Error(`${vm.name} không hỗ trợ kiểu này`);
+  if (!imageUrl && imageBlob) imageUrl = await MU.upload(imageBlob, 'scene.jpg', note);
+  const p = { prompt };
+  if (vm.ar && (!imageUrl || vm.i2vAr !== false)) p.aspect_ratio = muAr(vm.ar, S.aspect);
+  if (vm.dur) p.duration = vm.dur.find(d => d >= dur * 0.85) ?? vm.dur[vm.dur.length - 1];
+  if (vm.res) p.resolution = S.quality === '720' ? vm.res[0] : (vm.res.includes('1080p') ? '1080p' : vm.res[vm.res.length - 1]);
+  if (!imageUrl && vm.t2vRes) p.resolution = vm.t2vRes;
+  if (vm.quality) p.quality = vm.quality;
+  if (vm.sound === false) p.sound = false;
+  if (imageUrl) { if (vm.i2vField === 'images_list') p.images_list = [imageUrl]; else p.image_url = imageUrl; }
+  const out = await MU.run(endpoint, p, { timeoutMin: 20, onStatus: (st, s) => note?.(`video AI ${vm.name.split(' — ')[0]} · ${st}${s ? ' ' + s + 's' : ''}`) });
+  const r = await MU.fetch(out, 'ai-video', prompt.slice(0, 60), { model: endpoint });
+  return { blob: r.blob, url: r.url, model: vm.name };
+}
+// one scene's visual from the AI studio: image, text→video or image→video
+async function muSceneMedia(sc, ctx = {}) {
+  const mode = sc.muForce || S.muMode;
+  const base = cinePrompt(sc.prompt || sc.term || ctx.topic || 'cinematic scene');
+  const note = ctx.note || (() => { });
+  const dur = Math.max(2, (sc.end - sc.start) || (sc.audio ? sc.audio.duration + S.scenePause : estimateDur(sc.text, S.language)));
+  const motion = `${base}. Natural, smooth motion of the subject, gentle cinematic camera movement, no text, no subtitles`;
+  const videoOK = mode !== 'image' && (!ctx.takeVideoSlot || ctx.takeVideoSlot());
+  if (videoOK && mode === 'video' && muVid().t2v && !REFS.length) {
+    const v = await muVideo(motion, { dur, note });
+    return [await materialize({ id: 'mu' + uid(), kind: 'video', blob: v.blob, src: 'Video AI', credit: v.model })];
+  }
+  const img = await muImage(base, { variant: sc.muVariant || 0, note });
+  if (videoOK) {
+    try {
+      const v = await muVideo(motion, { imageUrl: img.url, imageBlob: img.blob, dur, note });
+      return [await materialize({ id: 'mu' + uid(), kind: 'video', blob: v.blob, src: 'Ảnh → video AI', credit: v.model })];
+    } catch (e) { if (RUN.cancel) throw e; log('Video AI lỗi: ' + e.message + ' → dùng ảnh AI', 'w'); }
+  }
+  const m = await materialize({ id: 'mu' + uid(), kind: 'image', blob: img.blob, src: 'Ảnh AI Muapi', credit: img.model });
+  m.muUrl = img.url; return [m];
+}
+
+// ---------- AI presenter (lip-sync) ----------
+let AVATAR = null; // {id, blob, url, thumb, name}
+const muLip = () => MU_LIPSYNC.find(m => m.id === S.avatarModel) || MU_LIPSYNC[0];
+function voiceFingerprint(buf) { const d = buf.getChannelData(0); let h = 2166136261; for (let i = 0; i < d.length; i += 97) { h ^= Math.round(d[i] * 32767) & 0xffff; h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + ':' + d.length; }
+async function voiceTrack(p) {
+  if (p.voiceUpload) return p.voiceUpload.buffer;
+  const sc = p.scenes.filter(s => s.audio); if (!sc.length) return null;
+  const sr = 24000, off = new OfflineAudioContext(1, Math.ceil(p.total * sr), sr);
+  for (const s of sc) { const n = off.createBufferSource(); n.buffer = s.audio; n.connect(off.destination); n.start(s.start); }
+  return await off.startRendering();
+}
+async function sliceResample(buf, t0, t1, sr = 24000) {
+  const len = Math.max(1, Math.ceil((t1 - t0) * sr)), off = new OfflineAudioContext(1, len, sr), n = off.createBufferSource();
+  n.buffer = buf; n.connect(off.destination); n.start(0, t0, t1 - t0); return await off.startRendering();
+}
+async function ensurePresenter(p) {
+  if (!S.avatarOn) { p.presenter = null; return ''; }
+  if (!AVATAR) { log('Người dẫn AI: chưa chọn ảnh chân dung → bỏ qua', 'w'); return ''; }
+  const full = await voiceTrack(p);
+  if (!full) { log('Người dẫn AI cần giọng đọc (đang tắt lồng tiếng) → bỏ qua', 'w'); return ''; }
+  const intro = S.avatarLayout === 'intro', s0 = p.scenes[0];
+  const t0 = intro ? s0.start : 0, t1 = intro ? Math.min(full.duration, s0.end) : full.duration;
+  const voice = await sliceResample(full, t0, t1);
+  const lm = muLip(), res = lm.res ? (lm.res.includes(S.avatarRes) ? S.avatarRes : lm.res[lm.res.length > 1 ? 1 : 0]) : null;
+  const sig = [lm.id, res, AVATAR.id, voiceFingerprint(voice)].join('|');
+  if (p.presenter?.sig === sig && p.presenter.m?.el) { p.presenter.start = t0; return 'có sẵn'; }
+  MU.need();
+  const note = s => setStepNote('avatar', s);
+  const cacheKey = 'lip:' + sig;
+  let out = null; const hit = await ASSETS.byKey(cacheKey).catch(() => null);
+  if (hit?.blob) out = { blob: hit.blob };
+  else {
+    const image_url = await MU.upload(AVATAR.blob, AVATAR.name || 'avatar.jpg', note);
+    const wav = bufferToWav(voice); const audio_url = await MU.upload(wav, 'voice.wav', note);
+    const payload = { image_url, audio_url };
+    if (lm.prompt) payload.prompt = 'A person talking naturally to the camera, friendly expression, subtle head movement';
+    if (res) payload.resolution = res;
+    const r = await MU.run(lm.id, payload, { timeoutMin: 30, cacheKey, onStatus: (st, s) => note(`${lm.name} · ${st}${s ? ' ' + s + 's' : ''}`) });
+    out = await MU.fetch(r, 'lipsync', 'Người dẫn AI', { model: lm.id });
+  }
+  const m = await materialize({ id: 'lip' + uid(), kind: 'video', blob: out.blob, src: 'Người dẫn AI', credit: lm.name });
+  if (p.presenter?.m?.el) releaseVideo(p.presenter.m.el);
+  p.presenter = { m, start: t0, dur: t1 - t0, sig };
+  return lm.name;
+}
+
+// ---------- AI music ----------
+const STYLE_MOOD = { informative: 'calm, curious, light corporate', story: 'cinematic, emotional, evolving', motivational: 'uplifting, epic, energetic build-up', facts: 'upbeat, playful, punchy', marketing: 'modern, bright, confident pop', news: 'neutral, serious, steady pulse', funny: 'quirky, bouncy, playful', howto: 'positive, light, steady' };
+function musicPromptAuto(p) {
+  return S.musicAiPrompt?.trim() || `Instrumental background music for a short social video about "${(p.topic || stripPause(p.script).slice(0, 80)).replace(/"/g, '')}". Mood: ${STYLE_MOOD[S.style] || 'positive'}. No vocals, steady rhythm, loop-friendly, sits under a voice-over.`;
+}
+async function muMusic(p) {
+  const mm = MU_MUSIC.find(m => m.id === S.musicAiModel) || MU_MUSIC[0];
+  const prompt = musicPromptAuto(p);
+  const out = await MU.run(mm.id, mm.build(prompt), { timeoutMin: 10, onStatus: (st, s) => setStepNote('music', `${mm.name.split(' — ')[0]} · ${st}${s ? ' ' + s + 's' : ''}`) });
+  const r = await MU.fetch(out, 'music', prompt.slice(0, 60), { model: mm.id });
+  return { buffer: await decodeAudio(r.blob), name: mm.name };
+}
+
+// ---------- tools: AI clipping, upscaling, background removal ----------
+async function muClip(blob, name, n, note) {
+  const video_url = await MU.upload(blob, name || 'video.mp4', note);
+  const out = await MU.run('ai-clipping', { video_url, num_highlights: n, aspect_ratio: S.aspect, return_coordinates_only: false }, { timeoutMin: 30, cacheKey: 'clip:' + name + ':' + blob.size + ':' + n + ':' + S.aspect, onStatus: (st, s) => note?.(`AI đang tìm đoạn hay · ${st} ${s || ''}s`) });
+  const files = [];
+  for (const [i, u] of (out.urls || [out.url]).entries()) {
+    note?.(`tải đoạn ${i + 1}/${out.urls.length}`);
+    const b = out.blob && i === 0 ? out.blob : await fetchBlob(u, { maxBytes: 300e6 });
+    try { await ASSETS.put({ key: out.key + ':' + i, kind: 'clip', name: `${name} · đoạn ${i + 1}`, blob: b, meta: { url: u } }); } catch { }
+    files.push(new File([b], `${(name || 'clip').replace(/\.\w+$/, '')}-doan-${i + 1}.mp4`, { type: b.type || 'video/mp4' }));
+  }
+  return files;
+}
+async function muUpscale(blob, name, note) {
+  const image_url = await MU.upload(blob, name || 'image.jpg', note);
+  const out = await MU.run('seedvr2-image-upscale', { image_url, resolution: '4k' }, { timeoutMin: 8, cacheKey: 'up:' + name + ':' + blob.size, onStatus: (st, s) => note?.(`làm nét · ${st} ${s || ''}s`) });
+  return (await MU.fetch(out, 'ai-image', 'Làm nét · ' + name)).blob;
+}
+async function muRemoveBg(m) {
+  const url = m.muUrl || (m.blob ? await MU.upload(m.blob, m.name || 'image.jpg') : null);
+  if (!url) return null;
+  const out = await MU.run('ai-background-remover', { image_url: url }, { timeoutMin: 5, cacheKey: 'bg:' + (m.muUrl || (m.name + ':' + m.blob.size)) });
+  const r = await MU.fetch(out, 'ai-image', 'Tách nền · ' + (m.name || ''));
+  const png = await loadImg(URL.createObjectURL(r.blob));
+  return SEG.cutFromAlpha(m.bmp, png);
+}
 
 // ================= PROJECT / TIMELINE =================
 function newProject(topic = '') {
@@ -2009,8 +2397,8 @@ function buildSegments(P) {
       const m = g.media;
       if (m.kind === 'video') {
         const need = (g.end - g.start + td) * S.speed;
-        const fromStart = m.local && S.localFromStart;
-        g.offset = g.cont ? prev.offset + (prev.end - prev.start) * S.speed : (!fromStart && m.dur > need + 0.4 ? Math.random() * (m.dur - need - 0.2) : 0);
+        const fromStart = m.local && S.localFromStart, tin = m.tin || 0, avail = (m.tout || m.dur) - tin;
+        g.offset = g.cont ? prev.offset + (prev.end - prev.start) * S.speed : tin + (!fromStart && avail > need + 0.4 ? Math.random() * (avail - need - 0.2) : 0);
         if (m.dur && g.offset > m.dur - 0.2) g.offset = g.offset % m.dur;
       }
       const r = seeded(hashStr(s.id + i));
@@ -2287,6 +2675,8 @@ const R = {
         waits.push(seekVideo(v, m_mod(Math.max(0, g.offset + (t - g.start) * S.speed), v.duration || 1)));
       } else if (v._owner === g) { v._owner = null; v.pause(); }
     }
+    const pr = this.P.presenter;
+    if (pr?.m?.el) { pr.m.el.pause(); pr.m.el.loop = false; waits.push(seekVideo(pr.m.el, clamp(t - pr.start, 0, Math.max(0, pr.dur - 0.05)))); }
     await Promise.all(waits);
   },
   frame(t) {
@@ -2299,11 +2689,43 @@ const R = {
     else if (td && next && !next.cont && t > g.end - td / 2) this.drawTransition(g, next, (t - (g.end - td / 2)) / td, next.trans, t);
     else this.drawSeg(g, t);
     if (S.dim > 0) { c.fillStyle = `rgba(0,0,0,${S.dim / 100})`; c.fillRect(0, 0, W, H); }
+    if (P.presenter) this.drawPresenter(t);
     if (S.subOn) this.drawSubs(t, g.scene);
     if (S.titleCard && t < 3.2) this.drawTitle(t);
     if (S.handle) this.drawHandle();
     if (S.progressBar) { c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(0, 0, W, H * 0.006); c.fillStyle = S.subHi; c.fillRect(0, 0, W * clamp(t / P.total, 0, 1), H * 0.006); }
     c.restore();
+  },
+  // AI presenter (lip-sync video) as full frame or round picture-in-picture
+  drawPresenter(t) {
+    const pr = this.P.presenter, v = pr?.m?.el; if (!v) return;
+    const lt = t - pr.start; if (lt < 0 || lt > pr.dur + 0.04 || v.readyState < 2) return;
+    const c = this.ctx, { W, H } = this, vw = v.videoWidth, vh = v.videoHeight;
+    if (S.avatarLayout !== 'pip') {
+      const a = S.avatarLayout === 'intro' ? clamp((pr.dur - lt) / 0.35, 0, 1) : 1;
+      c.save(); c.globalAlpha = a; const [x, y, w, h] = this.fitRect(vw, vh, 'cover', 1, 0, -0.35); c.drawImage(v, x, y, w, h); c.restore(); return;
+    }
+    const size = Math.min(W, H) * S.avatarSize / 100 * (S.aspect === '16:9' ? 1.25 : 1), m = Math.min(W, H) * 0.045;
+    const pos = S.avatarPos || 'tl', cx = pos[1] === 'l' ? m + size / 2 : W - m - size / 2;
+    const cy = pos[0] === 't' ? m * (S.progressBar ? 1.6 : 1.2) + size / 2 + (S.handle && pos[1] === 'r' ? m : 0) : H * (S.aspect === '9:16' ? 0.63 : 0.7) - size / 2;
+    const pop = clamp(lt / 0.4, 0, 1), s = size * (0.85 + 0.15 * ease(pop));
+    c.save(); c.globalAlpha = pop;
+    c.beginPath(); c.arc(cx, cy, s / 2 + s * 0.035, 0, Math.PI * 2); c.fillStyle = S.subHi; c.fill();
+    c.beginPath(); c.arc(cx, cy, s / 2, 0, Math.PI * 2); c.clip();
+    const sc = Math.max(s / vw, s / vh) * 1.08, dw = vw * sc, dh = vh * sc;
+    c.drawImage(v, cx - dw / 2, cy - dh / 2 + dh * 0.06, dw, dh);
+    c.restore();
+  },
+  syncPresenter(t, playing) {
+    const pr = this.P?.presenter, v = pr?.m?.el; if (!v) return;
+    const lt = t - pr.start, inside = lt >= -0.5 && lt <= pr.dur;
+    if (!inside) { if (!v.paused) v.pause(); return; }
+    const vd = isFinite(v.duration) && v.duration > 0 ? v.duration : pr.dur;
+    if (lt >= vd - 0.08) { if (!v.paused) v.pause(); return; } // hold the last frame instead of restarting
+    const want = clamp(lt, 0, Math.max(0, vd - 0.05));
+    if (Math.abs(v.currentTime - want) > 0.3) { try { v.currentTime = want; } catch { } }
+    if (playing && lt >= 0 && v.paused) { v.loop = false; v.play().catch(() => { }); }
+    if (!playing && !v.paused) v.pause();
   },
   font(px, w = 800) { return `${w} ${px}px "${S.subFont}", "Be Vietnam Pro", system-ui, sans-serif`; },
   layoutWords(words, px, maxW) {
@@ -2407,6 +2829,7 @@ const R = {
       const end = async (stopped) => {
         this.stopTimer(); try { this.src?.stop(); } catch { } this.src = null;
         for (const g of P.segs) g.media.el?.pause();
+        P.presenter?.m?.el?.pause();
         try { this.wakeLock?.release(); } catch { } this.wakeLock = null;
         let blob = null;
         if (this.rec) { await sleep(150); try { this.rec.state !== 'inactive' && this.rec.stop(); } catch { } blob = await recDone; this.rec = null; }
@@ -2416,7 +2839,7 @@ const R = {
       this.startTimer(30, () => {
         let t = this.now(); if (t < from) t = from;
         if (t >= P.total) { this.frame(P.total - 0.01); end(false); return; }
-        this.manageVideos(t, true); this.frame(t); this.t = t;
+        this.manageVideos(t, true); this.syncPresenter(t, true); this.frame(t); this.t = t;
         if (record && !this.thumb && t > Math.min(1.4, P.total / 3)) this.thumb = snapThumb(this.cv);
         onTick?.(t);
       });
@@ -2438,8 +2861,8 @@ function snapThumb(cv) {
 }
 
 // ================= PROGRESS UI =================
-const STEP_DEF = [['script', 'Viết kịch bản'], ['scenes', 'Chia cảnh & từ khóa'], ['voice', 'Tạo giọng đọc'], ['media', 'Tìm & tải hình ảnh'], ['music', 'Nhạc nền & trộn âm'], ['render', 'Dựng & xuất video'], ['save', 'Lưu & tiêu đề đăng']];
-const STEP_W = { script: 8, scenes: 6, voice: 18, media: 26, music: 6, render: 32, save: 4 };
+const STEP_DEF = [['script', 'Viết kịch bản'], ['scenes', 'Chia cảnh & từ khóa'], ['voice', 'Tạo giọng đọc'], ['media', 'Tìm & tạo hình ảnh'], ['music', 'Nhạc nền & trộn âm'], ['avatar', 'Người dẫn AI'], ['render', 'Dựng & xuất video'], ['save', 'Lưu & tiêu đề đăng']];
+const STEP_W = { script: 8, scenes: 6, voice: 16, media: 26, music: 6, avatar: 6, render: 28, save: 4 };
 const PR = { st: {}, frac: {} };
 function progReset(title = 'Đang xử lý') {
   PR.st = {}; PR.frac = {};
@@ -2560,10 +2983,13 @@ async function ensureMedia(p, variant = 0) {
   const jobs = p.scenes.map((s, i) => ({ s, i }));
   const conc = S.source === 'ai' ? 1 : S.source === 'aiapi' ? 2 : 3;
   const tick = () => { done++; stepFrac('media', done / n, `${done}/${n}`); };
+  let vslots = S.muMaxVideo; const takeVideoSlot = () => vslots > 0 ? (vslots--, true) : false;
+  const muSig = S.source === 'muapi' ? [S.muMode, S.muImageModel, S.muVideoModel, S.muEditModel, REFS.map(r => r.id).join(','), S.cineOn ? [S.cineCamera, S.cineLens, S.cineFocal, S.cineAperture].join('/') : ''].join(';') : (S.cineOn && /^ai/.test(S.source) ? [S.cineCamera, S.cineLens, S.cineFocal, S.cineAperture].join('/') : '');
+  if (S.source === 'muapi' && !MU.ready()) log(MU.key() ? 'AI Studio cần chạy app trên Worker → dùng ảnh AI miễn phí' : 'Chưa có khóa Muapi → dùng ảnh AI miễn phí (Pollinations)', 'w');
   await pool(jobs, conc, async ({ s, i }) => {
     const mine = amap[i];
     if (s.mediaSig === 'manual' && s.media.length) return tick();
-    const sig = [S.source, S.aspect, S.quality, s.term, mine.map(m => m.id).join(',')].join('|');
+    const sig = [S.source, S.aspect, S.quality, s.term, mine.map(m => m.id).join(','), muSig, s.muVariant || 0].join('|');
     const need = Math.min(4, segCount(s, p.lang));
     if (s.mediaSig === sig && s.media.length && (!variant || mine.length)) return tick();
     if (variant && s.mediaSig === sig && s.candidates?.length > s.media.length) {
@@ -2577,7 +3003,7 @@ async function ensureMedia(p, variant = 0) {
     if (mine.length) { const ms = []; for (const l of mine) { try { ms.push(await materialize({ ...l })); } catch (e) { log(`Tệp ${l.name} lỗi: ${e.message}`, 'w'); } } s.media = ms.length ? ms : [procMedia(hashStr(s.id) % 997, s.term)]; }
     else {
       s.candidates = [];
-      const got = await acquireForScene(s, need, used, { topic: p.topic, topicTerm: p.topicTerm, onProg: (g, t) => t && setStepNote('media', `${done}/${n} · ${fmtBytes(g)}`) });
+      const got = await acquireForScene(s, need, used, { topic: p.topic, topicTerm: p.topicTerm, takeVideoSlot, note: msg => setStepNote('media', `${done}/${n} · ${msg}`), onProg: (g, t) => t && setStepNote('media', `${done}/${n} · ${fmtBytes(g)}`) });
       s.media = got.length ? got : [procMedia(hashStr(s.id) % 997, s.term)];
     }
     releaseMedia(old, s.media);
@@ -2589,6 +3015,12 @@ async function ensureMedia(p, variant = 0) {
 async function ensureMusic(p) {
   const mode = S.musicMode;
   if (mode === 'none') { p.music = null; p.musicSig = 'none'; p.beats = null; return 'không nhạc'; }
+  if (mode === 'ai') {
+    const sig = 'ai|' + S.musicAiModel + '|' + musicPromptAuto(p);
+    if (p.musicSig === sig && p.music) return 'nhạc AI (có sẵn)';
+    try { const r = await muMusic(p); p.music = r.buffer; p.musicSig = sig; p.beats = detectBeats(r.buffer); return r.name; }
+    catch (e) { if (RUN.cancel) throw new Cancelled(); log('Nhạc AI lỗi: ' + e.message + ' → dùng nhạc tự tạo', 'w'); }
+  }
   if (mode === 'upload') {
     if (!UPLOADED_MUSIC) { log('Chưa chọn tệp nhạc → dùng nhạc tự tạo', 'w'); }
     else {
@@ -2598,7 +3030,7 @@ async function ensureMusic(p) {
       return UPLOADED_MUSIC.name;
     }
   }
-  const preset = mode === 'preset' ? S.musicPreset : (p.musicPick || (p.musicPick = pick(Object.keys(PRESETS))));
+  const preset = mode === 'preset' ? S.musicPreset : (p.musicPick || (p.musicPick = mode === 'ai' ? 'lofi' : pick(Object.keys(PRESETS))));
   const sig = preset + '|' + Math.ceil(p.total / 15);
   if (p.musicSig !== sig || !p.music) { p.music = await genMusic(preset, Math.ceil(p.total / 15) * 15 + 2); p.musicSig = sig; }
   p.beats = { period: 60 / PRESETS[preset].bpm, offset: 0, bpm: PRESETS[preset].bpm };
@@ -2613,7 +3045,9 @@ async function ensureSubjects(p) {
   let i = 0, ok = 0, failed = false;
   for (const m of imgs) {
     chk(); setStepNote('media', `tách nhân vật ${++i}/${imgs.length}`);
-    m.cut = await SEG.cutout(m.bmp);
+    m.cut = null;
+    if (S.subjectMuapi && MU.ready()) { try { m.cut = await muRemoveBg(m); } catch (e) { if (RUN.cancel) throw new Cancelled(); log('Tách nền Muapi lỗi: ' + e.message + ' → dùng bộ tách trên máy', 'w'); } }
+    if (!m.cut) m.cut = await SEG.cutout(m.bmp);
     if (m.cut) ok++;
     else if (SEG.dead) { log('Không tải được bộ tách nền MediaPipe (' + (SEG.lastError?.message || SEG.lastError) + ') → dùng chuyển động thường', 'w'); imgs.forEach(x => { if (!x.cut) delete x.cut; }); SEG.dead = false; SEG.ready = null; SEG.seg = {}; failed = true; break; }
   }
@@ -2655,6 +3089,13 @@ async function saveToHistory(p, blob) {
   return rec;
 }
 
+async function stepAvatar(p) {
+  stepStart('avatar');
+  if (!S.avatarOn) return stepDone('avatar', 'tắt');
+  try { stepDone('avatar', await ensurePresenter(p) || 'bỏ qua'); }
+  catch (e) { if (RUN.cancel || e.cancelled) throw new Cancelled(); log('Người dẫn AI lỗi: ' + e.message + ' → xuất không có người dẫn', 'w'); p.presenter = null; stepDone('avatar', 'lỗi, bỏ qua'); }
+  chk();
+}
 // main full run (also used by batch)
 async function runProject(p, { count = 1, termLines = null, onVideo } = {}) {
   stepStart('script'); const how = await ensureScript(p); stepDone('script', how); chk();
@@ -2666,7 +3107,8 @@ async function runProject(p, { count = 1, termLines = null, onVideo } = {}) {
   buildTimeline(p);
   stepStart('media'); const metaP = ensureMeta(p); const mnote = await ensureMedia(p); const snote = await ensureSubjects(p); stepDone('media', mnote + (snote ? ' · ' + snote : '')); chk(); renderScenes();
   await metaP;
-  stepStart('music'); buildTimeline(p); const mus = await ensureMusic(p); p.mix = await buildMix(p); stepDone('music', mus); chk();
+  stepStart('music'); buildTimeline(p); const mus = await ensureMusic(p); buildTimeline(p); p.mix = await buildMix(p); stepDone('music', mus); chk();
+  await stepAvatar(p);
   const outs = [];
   for (let k = 0; k < count; k++) {
     if (k > 0) { stepStart('media', 'biến thể ' + (k + 1)); await ensureMedia(p, k); await ensureSubjects(p); stepDone('media', 'biến thể ' + (k + 1)); buildTimeline(p); p.mix = await buildMix(p); }
@@ -2688,6 +3130,13 @@ function fillSelects() {
   $('#subFont').innerHTML = FONTS.map(f => `<option value="${esc(f)}">${esc(f)}</option>`).join('');
   $('#motion').innerHTML = [['auto', 'Tự động thông minh'], ...MOTIONS].map(([v, n]) => `<option value="${v}">${esc(n)}</option>`).join('');
   $('#subjectMode').innerHTML = [['auto', 'Tự động đổi kiểu'], ...SUBJECT_MODES].map(([v, n]) => `<option value="${v}">${esc(n)}</option>`).join('');
+  const opts = (list, lab = x => x.name) => list.map(x => `<option value="${esc(x.id)}">${esc(lab(x))}</option>`).join('');
+  $('#muImageModel').innerHTML = opts(MU_T2I); $('#muEditModel').innerHTML = opts(MU_EDIT); $('#muVideoModel').innerHTML = opts(MU_VIDEO);
+  $('#avatarModel').innerHTML = opts(MU_LIPSYNC); $('#musicAiModel').innerHTML = opts(MU_MUSIC);
+  $('#cineCamera').innerHTML = Object.keys(CINE_CAMERA).map(k => `<option>${esc(k)}</option>`).join('');
+  $('#cineLens').innerHTML = Object.keys(CINE_LENS).map(k => `<option>${esc(k)}</option>`).join('');
+  $('#cineFocal').innerHTML = Object.keys(CINE_FOCAL).map(k => `<option value="${k}">${k} mm</option>`).join('');
+  $('#cineAperture').innerHTML = Object.keys(CINE_APERTURE).map(k => `<option>${esc(k)}</option>`).join('');
 }
 function bindSettings() {
   $$('[data-k]').forEach(el => {
@@ -2720,7 +3169,12 @@ function onSetting(k) {
   if (k === 'localFromStart') redrawStill();
   if (k === 'aspect') { setScreenAspect(); if (PJ.scenes.length) { buildTimelineSafe(); } }
   if (k === 'ttsProvider' || k === 'language') fillVoices();
-  if (k === 'musicMode') $('#uploadMusicBox').classList.toggle('hide', S.musicMode !== 'upload');
+  if (k === 'musicMode') { $('#uploadMusicBox').classList.toggle('hide', S.musicMode !== 'upload'); $('#musicAiBox').classList.toggle('hide', S.musicMode !== 'ai'); }
+  if (k === 'source' || k === 'muapiKey') { $('#muBox').classList.toggle('hide', S.source !== 'muapi'); $('#cineBox').classList.toggle('hide', !['muapi', 'ai', 'aiapi'].includes(S.source)); }
+  if (k === 'avatarOn') $('#avatarOpts').style.opacity = S.avatarOn ? '1' : '.55';
+  if (k === 'avatarModel') { const lm = muLip(); $$('#avatarRes option').forEach(o => o.disabled = !!lm.res && !lm.res.includes(o.value)); $('#avatarRes').disabled = !lm.res; }
+  if (k === 'muapiKey') renderScenes();
+  if (k === 'rememberLocal') { if (S.rememberLocal) persistAllLocal(); else forgetStoredLocal(); }
   if (k === 'subPos') $('#subPosYBox').classList.toggle('hide', S.subPos !== 'custom');
   if (k === 'llmProvider') { const c = LLMS[S.llmProvider]; $('#llmModel').placeholder = c.model || 'tên mô hình'; $('#llmBaseBox').classList.toggle('hide', S.llmProvider !== 'custom' && !S.llmBase); $('#llmBase').placeholder = c.base || 'https://…/v1'; }
   if (k === 'language') PJ.lang = S.language;
@@ -2731,7 +3185,7 @@ function onSetting(k) {
   updateSummaries();
 }
 function updateSummaries() {
-  const srcName = { pexels: 'Pexels', pixabay: 'Pixabay', both: 'Pexels + Pixabay', ai: 'Ảnh AI', aiapi: 'Ảnh AI API', local: 'Tệp của tôi', proc: 'Nền động' }[S.source];
+  const srcName = { pexels: 'Pexels', pixabay: 'Pixabay', both: 'Pexels + Pixabay', ai: 'Ảnh AI', aiapi: 'Ảnh AI API', muapi: 'AI Studio ' + ({ image: 'ảnh', i2v: 'ảnh→video', video: 'video' })[S.muMode], local: 'Tệp của tôi', proc: 'Nền động' }[S.source];
   $('#sumVideo').textContent = `${LOCAL.length ? LOCAL.length + ' tệp của bạn + ' : ''}${srcName} · ${S.aspect} · ${S.quality}p · clip ${S.clipDur}s · ${$('#transition').selectedOptions[0]?.textContent || ''}`;
   const p = resolveTTS(); const vn = voicesFor(p).find(v => v[0] === currentVoice(p))?.[1] || '';
   $('#sumVoice').textContent = p === 'none' ? 'Không lồng tiếng' : p === 'upload' ? 'Giọng của bạn' : `${({ edge: 'Edge TTS', piper: 'Piper', openai: 'OpenAI', eleven: 'ElevenLabs', gemini: 'Gemini', azure: 'Azure', pollinations: 'Pollinations' })[p]} · ${vn}`;
@@ -2755,7 +3209,8 @@ function updateChips() {
   const L = LLMS[S.llmProvider]; const needKey = L.key !== false && L.kind !== 'pollinations';
   chip('#chipLLM', needKey && !S.llmKey ? 'warn' : 'ok', 'AI: ' + L.name.split(' — ')[0].split(' (')[0]);
   const vs = { pexels: S.pexelsKey, pixabay: S.pixabayKey, both: S.pexelsKey || S.pixabayKey }[S.source];
-  const srcLabel = ({ pexels: 'Pexels', pixabay: 'Pixabay', both: 'Pexels+Pixabay', ai: 'Ảnh AI', aiapi: 'Ảnh AI API', local: 'Tệp riêng', proc: 'Nền động' })[S.source];
+  const srcLabel = ({ pexels: 'Pexels', pixabay: 'Pixabay', both: 'Pexels+Pixabay', ai: 'Ảnh AI', aiapi: 'Ảnh AI API', muapi: 'AI Studio' + (MU.ready() ? '' : ' (chưa sẵn sàng)'), local: 'Tệp riêng', proc: 'Nền động' })[S.source];
+  if (S.source === 'muapi') return chip('#chipVid', MU.ready() ? 'ok' : 'warn', (LOCAL.length ? `${LOCAL.length} tệp + ` : '') + srcLabel);
   chip('#chipVid', S.source === 'local' ? (LOCAL.length ? 'ok' : 'warn') : vs === undefined ? 'ok' : vs ? 'ok' : (LOCAL.length ? 'ok' : 'warn'), (LOCAL.length && S.source !== 'local' ? `${LOCAL.length} tệp + ` : '') + srcLabel + (S.source === 'local' ? ` (${LOCAL.length})` : vs === '' ? ' (thiếu key)' : ''));
   const t = resolveTTS();
   chip('#chipTTS', t === 'none' ? 'warn' : 'ok', 'Giọng: ' + ({ edge: 'Edge', piper: 'Piper', openai: 'OpenAI', eleven: 'ElevenLabs', gemini: 'Gemini', azure: 'Azure', pollinations: 'Pollinations', upload: 'tải lên', none: 'tắt' })[t]);
@@ -2822,6 +3277,7 @@ function renderScenes() {
         ${s.candidates?.length ? `<div class="strip">${s.candidates.slice(0, 16).map(c => `<img src="${esc(c.thumb)}" data-c="${esc(c.id)}" class="${s.media.some(x => x.id === c.id) ? 'on' : ''}" title="${esc(c.src + ' · ' + (c.credit || ''))}" loading="lazy" alt="">`).join('')}</div>` : ''}
         <div class="acts">
           <button class="btn sm" data-a="find"><svg class="i"><use href="#i-swap"/></svg>Đổi hình</button>
+          ${MU.key() ? `<button class="btn sm" data-a="muimg"><svg class="i"><use href="#i-spark"/></svg>Ảnh AI</button><button class="btn sm" data-a="muvid"><svg class="i"><use href="#i-spark"/></svg>Video AI</button>` : ''}
           <button class="btn sm" data-a="file"><svg class="i"><use href="#i-file"/></svg>Tệp riêng</button>
           <button class="btn sm" data-a="listen"><svg class="i"><use href="#i-vol"/></svg>Nghe</button>
           <button class="btn sm ghost" data-a="up" title="Lên"><svg class="i"><use href="#i-up"/></svg></button>
@@ -2863,6 +3319,19 @@ function bindScenes() {
         else { s.candidates = []; const got = await acquireForScene(s, 1, used, { topic: PJ.topic, topicTerm: PJ.topicTerm }); if (got.length) s.media = got; }
         s.mediaSig = 'manual'; renderScenes(); redrawStill();
       } catch (er) { toast(er.message, 'err'); b.disabled = false; }
+    }
+    if (a === 'muimg' || a === 'muvid') {
+      const b = e.target.closest('button'); const label = b.innerHTML; b.disabled = true; RUN.cancel = false;
+      try {
+        MU.need();
+        if (s.media.some(m => /AI/.test(m.src))) s.muVariant = (s.muVariant || 0) + 1;
+        s.muForce = a === 'muimg' ? 'image' : (muVid().i2v ? 'i2v' : 'video');
+        if (!PJ.total) buildTimelineSafe();
+        const ms = await muSceneMedia(s, { topic: PJ.topic, note: msg => { b.textContent = msg.slice(0, 34) + '…'; } });
+        releaseMedia(s.media, ms); s.media = ms; s.mediaSig = 'manual'; delete s.muForce;
+        renderScenes(); redrawStill(); toast(`Cảnh ${i + 1}: đã có ${a === 'muimg' ? 'ảnh' : 'video'} AI`, 'ok');
+      } catch (er) { toast(er.message, 'err', 8000); b.disabled = false; b.innerHTML = label; }
+      return;
     }
     if (a === 'listen') {
       try { const p = resolveTTS(PJ.lang); if (['none', 'upload'].includes(p)) return toast('Chọn một dịch vụ giọng đọc AI trước', 'warn');
@@ -2914,6 +3383,7 @@ let HIST = [];
 async function refreshHistory() {
   try { HIST = (await DB.all()).sort((a, b) => b.created - a.created); } catch { HIST = []; }
   $('#nHist').textContent = HIST.length;
+  renderLibrary();
   const box = $('#histList');
   if (!HIST.length) { box.innerHTML = '<div class="empty" style="grid-column:1/-1"><b>Chưa có video nào</b>Video bạn tạo sẽ tự lưu ở đây (trên trình duyệt này).</div>'; $('#histSum').textContent = ''; return; }
   $('#histSum').textContent = `${HIST.length} video · ${fmtBytes(HIST.reduce((a, h) => a + (h.size || 0), 0))}`;
@@ -2921,6 +3391,37 @@ async function refreshHistory() {
     <div class="th">${h.thumb ? `<img src="${esc(h.thumb)}" alt="">` : ''}<span>${fmtT(h.dur)} · ${esc(h.aspect || '')}</span></div>
     <div class="bd"><b>${esc(h.title)}</b><small>${new Date(h.created).toLocaleString('vi-VN')} · ${fmtBytes(h.size || 0)}</small>
     <div class="row"><button class="btn sm" data-h="play"><svg class="i"><use href="#i-play"/></svg>Xem</button><button class="btn sm" data-h="dl"><svg class="i"><use href="#i-dl"/></svg></button><button class="btn sm" data-h="share"><svg class="i"><use href="#i-share"/></svg></button><button class="btn sm ghost" data-h="srt">SRT</button><button class="btn sm ghost" data-h="del"><svg class="i"><use href="#i-x"/></svg></button></div></div></div>`).join('');
+}
+let LIB_URLS = [];
+const LIB_KINDS = { 'ai-image': 'Ảnh AI', 'ai-video': 'Video AI', music: 'Nhạc AI', lipsync: 'Người dẫn AI', clip: 'Đoạn cắt AI' };
+async function renderLibrary() {
+  LIB_URLS.forEach(u => URL.revokeObjectURL(u)); LIB_URLS = [];
+  let all = []; try { all = (await ASSETS.list()).filter(a => LIB_KINDS[a.kind] && a.blob).sort((a, b) => b.created - a.created); } catch { }
+  const box = $('#libList'); if (!box) return;
+  const up = await ASSETS.list('upload').catch(() => []);
+  $('#libSum').textContent = `${all.length} kết quả AI · ${fmtBytes(all.reduce((x, a) => x + (a.size || 0), 0))}${up.length ? ` · ${up.length} tệp của bạn đã nhớ` : ''}`;
+  if (!all.length) { box.innerHTML = '<div class="empty" style="grid-column:1/-1"><b>Chưa có kết quả AI nào</b>Ảnh, video, nhạc, người dẫn tạo bằng AI Studio sẽ được lưu ở đây.</div>'; return; }
+  box.innerHTML = all.slice(0, 120).map(a => {
+    const url = URL.createObjectURL(a.blob); LIB_URLS.push(url);
+    const media = /image/.test(a.blob.type) || a.kind === 'ai-image' ? `<img src="${url}" alt="">` : /video/.test(a.blob.type) || /video|clip|lipsync/.test(a.kind) ? `<video src="${url}#t=0.5" muted playsinline preload="metadata" style="width:100%;height:100%;object-fit:contain"></video>` : '<span style="font-size:40px;color:var(--mute)">♪</span>';
+    return `<div class="hcard" data-aid="${esc(a.id)}"><div class="th">${media}<span class="kind">${LIB_KINDS[a.kind]}</span><span>${fmtBytes(a.size || 0)}</span></div><div class="bd"><b>${esc(a.name || LIB_KINDS[a.kind])}</b><small>${new Date(a.created).toLocaleString('vi-VN')}${a.meta?.model ? ' · ' + esc(a.meta.model) : ''}</small><div class="row"><button class="btn sm" data-l="use">${a.kind === 'music' ? 'Làm nhạc nền' : 'Dùng trong video'}</button><button class="btn sm" data-l="dl"><svg class="i"><use href="#i-dl"/></svg></button><button class="btn sm ghost" data-l="del"><svg class="i"><use href="#i-x"/></svg></button></div></div></div>`;
+  }).join('');
+}
+function bindLibrary() {
+  $('#libList').addEventListener('click', async e => {
+    const b = e.target.closest('[data-l]'); if (!b) return; const a = await ASSETS.get(b.closest('.hcard').dataset.aid); if (!a) return;
+    const ext = (a.blob.type.split('/')[1] || 'bin').replace('jpeg', 'jpg').replace('mpeg', 'mp3').split(';')[0];
+    if (b.dataset.l === 'dl') download(a.blob, slug(a.name || a.kind) + '.' + ext);
+    if (b.dataset.l === 'del') { await ASSETS.del(a.id); renderLibrary(); }
+    if (b.dataset.l === 'use') {
+      if (a.kind === 'music') { try { UPLOADED_MUSIC = { buffer: await decodeAudio(a.blob), name: a.name || 'Nhạc AI' }; S.musicMode = 'upload'; saveSettings(); markSeg('musicMode'); onSetting('musicMode'); $('#dropMusic').textContent = `✓ ${UPLOADED_MUSIC.name}`; PJ.musicSig = ''; toast('Đã đặt làm nhạc nền', 'ok'); } catch (er) { toast(er.message, 'err'); } }
+      else { await handleLocalFiles([new File([a.blob], (a.name || a.kind).slice(0, 40) + '.' + ext, { type: a.blob.type })]); switchTab('create'); }
+    }
+  });
+  $('#btnLibClear').onclick = () => {
+    const m = modal('<h3>Xóa kết quả AI đã lưu?</h3><p class="hint">Lần sau tạo lại cùng yêu cầu sẽ bị tính credit lại. Tệp của bạn không bị xóa.</p><div class="row"><button class="btn pri" id="cfmLib">Xóa</button></div>');
+    m.querySelector('#cfmLib').onclick = async () => { await ASSETS.clearKinds(Object.keys(LIB_KINDS)); m.remove(); renderLibrary(); toast('Đã xóa', 'ok'); };
+  };
 }
 function extOf(mime) { return /mp4/.test(mime) ? 'mp4' : 'webm'; }
 async function shareVideo(blob, title, text) {
@@ -2988,7 +3489,8 @@ async function actRenderStoryboard() {
     stepDone('script', 'từ cảnh'); stepDone('scenes', PJ.scenes.length + ' cảnh');
     stepStart('voice'); stepDone('voice', await ensureVoice(PJ)); chk(); buildTimeline(PJ);
     stepStart('media'); const metaP = ensureMeta(PJ); const mn = await ensureMedia(PJ); const sn = await ensureSubjects(PJ); stepDone('media', mn + (sn ? ' · ' + sn : '')); await metaP; chk();
-    stepStart('music'); buildTimeline(PJ); stepDone('music', await ensureMusic(PJ)); PJ.mix = await buildMix(PJ); chk();
+    stepStart('music'); buildTimeline(PJ); stepDone('music', await ensureMusic(PJ)); buildTimeline(PJ); PJ.mix = await buildMix(PJ); chk();
+    await stepAvatar(PJ);
     stepStart('render'); const blob = await renderProject(PJ); stepDone('render', fmtBytes(blob.size));
     stepStart('save'); const rec = await saveToHistory(PJ, blob); stepDone('save', 'đã lưu'); showResult(rec, blob, PJ); toast('Hoàn tất', 'ok');
   });
@@ -3074,7 +3576,7 @@ function dropZone(zone, input, onFiles) {
   zone.addEventListener('drop', e => { e.preventDefault(); zone.classList.remove('over'); if (e.dataTransfer.files.length) onFiles([...e.dataTransfer.files]); });
 }
 function renderLocal() {
-  $('#localThumbs').innerHTML = LOCAL.map((l, i) => `<div class="lt" data-id="${esc(l.id)}" title="${esc(l.name)}">${l.thumb ? `<img src="${esc(l.thumb)}" alt="">` : ''}<span class="no">${i + 1}</span><button data-rm aria-label="Bỏ ${esc(l.name)}"><svg class="i"><use href="#i-x"/></svg></button><div class="bot"><button data-mv="-1" aria-label="Đưa lên trước"><svg class="i"><use href="#i-left"/></svg></button><span>${l.kind === 'video' ? '▶ ' + fmtT(l.dur) : 'Ảnh'}</span><button data-mv="1" aria-label="Đưa ra sau"><svg class="i"><use href="#i-right"/></svg></button></div></div>`).join('');
+  $('#localThumbs').innerHTML = LOCAL.map((l, i) => `<div class="lt" data-id="${esc(l.id)}" title="${esc(l.name)}">${l.thumb ? `<img src="${esc(l.thumb)}" alt="">` : ''}<span class="no">${i + 1}</span><button data-more aria-label="Công cụ cho ${esc(l.name)}">⋯</button><button data-rm aria-label="Bỏ ${esc(l.name)}"><svg class="i"><use href="#i-x"/></svg></button><div class="bot"><button data-mv="-1" aria-label="Đưa lên trước"><svg class="i"><use href="#i-left"/></svg></button><span>${l.kind === 'video' ? (l.tout ? `${fmtT(l.tin)}–${fmtT(l.tout)}` : '▶ ' + fmtT(l.dur)) : 'Ảnh'}</span><button data-mv="1" aria-label="Đưa ra sau"><svg class="i"><use href="#i-right"/></svg></button></div></div>`).join('');
   $('#localOpts').classList.toggle('hide', !LOCAL.length);
   const vids = LOCAL.filter(l => l.kind === 'video').length;
   $('#localStat').textContent = LOCAL.length ? `${vids} video · ${LOCAL.length - vids} ảnh · ${fmtBytes(LOCAL.reduce((a, l) => a + (l.size || 0), 0))}` : '';
@@ -3086,7 +3588,7 @@ async function handleLocalFiles(files, sort = false) {
   files = [...files].filter(Boolean); if (!files.length) return;
   if (LOCAL_BUSY) return toast('Đang đọc tệp, chờ chút nhé', 'warn');
   if (sort) files.sort(natSort);
-  LOCAL_BUSY = true; const pr = $('#localProg'); pr.classList.remove('hide');
+  LOCAL_BUSY = true; const pr = $('#localProg'); pr.classList.remove('hide'); const before = new Set(LOCAL);
   const det = $('#localBox').closest('details'); if (det && !det.open) det.open = true;
   try {
     const res = await addLocalFiles(files, (i, n, name) => { pr.querySelector('i').style.width = Math.round(i / n * 100) + '%'; pr.querySelector('span').textContent = `Đang đọc ${i}/${n} · ${name}`; });
@@ -3098,7 +3600,7 @@ async function handleLocalFiles(files, sort = false) {
     if (res.text) { const txt = (await res.text.text()).trim(); if (txt) { $('#script').value = txt.slice(0, 20000); updateScriptStat(); toast(`Đã đưa nội dung “${res.text.name}” vào kịch bản`, 'ok', 4500); } }
     if (res.skipped.length) toast(`Bỏ qua ${res.skipped.length} tệp — ${res.skipped.slice(0, 2).join(' · ')}`, 'warn', 9000);
     if (!res.media && !res.audio && !res.text && !res.skipped.length) toast('Các tệp này đã có trong danh sách', 'info');
-  } finally { LOCAL_BUSY = false; pr.classList.add('hide'); localChanged(); }
+  } finally { LOCAL_BUSY = false; pr.classList.add('hide'); localChanged(); if (S.rememberLocal) for (const l of LOCAL) if (!before.has(l)) persistLocal(l); }
 }
 function bindLocalPicker() {
   const coarse = matchMedia('(pointer: coarse)').matches;
@@ -3115,11 +3617,12 @@ function bindLocalPicker() {
   dz.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#fileLocal').click(); } });
   $('#localThumbs').addEventListener('click', e => {
     const card = e.target.closest('.lt'); if (!card) return; const i = LOCAL.findIndex(l => l.id === card.dataset.id); if (i < 0) return;
-    if (e.target.closest('[data-rm]')) { URL.revokeObjectURL(LOCAL[i].url); LOCAL.splice(i, 1); }
-    const mv = e.target.closest('[data-mv]'); if (mv) { const j = i + +mv.dataset.mv; if (j >= 0 && j < LOCAL.length) [LOCAL[i], LOCAL[j]] = [LOCAL[j], LOCAL[i]]; }
+    if (e.target.closest('[data-more]')) return openLocalMenu(LOCAL[i]);
+    if (e.target.closest('[data-rm]')) { const l = LOCAL[i]; if (!LOCAL.some(x => x !== l && x.url === l.url)) URL.revokeObjectURL(l.url); LOCAL.splice(i, 1); if (l.assetId) ASSETS.del(l.assetId).catch(() => { }); }
+    const mv = e.target.closest('[data-mv]'); if (mv) { const j = i + +mv.dataset.mv; if (j >= 0 && j < LOCAL.length) [LOCAL[i], LOCAL[j]] = [LOCAL[j], LOCAL[i]]; saveLocalOrder(); }
     localChanged();
   });
-  $('#localClear').onclick = () => { LOCAL.forEach(l => URL.revokeObjectURL(l.url)); LOCAL.length = 0; localChanged(); toast('Đã bỏ tất cả tệp', 'info'); };
+  $('#localClear').onclick = () => { LOCAL.forEach(l => URL.revokeObjectURL(l.url)); LOCAL.length = 0; forgetStoredLocal(); localChanged(); toast('Đã bỏ tất cả tệp', 'info'); };
   // drag & drop anywhere: files (and whole folders) dropped on the page land here; on a scene card they replace that scene's picture
   let depth = 0;
   const hasFiles = e => [...(e.dataTransfer?.types || [])].includes('Files');
@@ -3129,6 +3632,8 @@ function bindLocalPicker() {
   window.addEventListener('drop', async e => {
     if (!hasFiles(e)) return; e.preventDefault(); depth = 0; dz.classList.remove('over');
     if (e.target.closest('#dropVoice,#dropMusic')) return;
+    if (e.target.closest('#dropRefs,#refThumbs')) return addRefs([...e.dataTransfer.files]);
+    if (e.target.closest('#avatarPick')) { const f = [...e.dataTransfer.files].find(x => fileKind(x) === 'image'); if (f) setAvatar(f).then(() => toast('Đã đặt ảnh người dẫn AI', 'ok')).catch(er => toast(er.message, 'err')); return; }
     const entries = [...(e.dataTransfer.items || [])].map(it => it.kind === 'file' && it.webkitGetAsEntry ? it.webkitGetAsEntry() : null).filter(Boolean);
     const flat = [...e.dataTransfer.files];
     const hasDir = entries.some(en => en.isDirectory);
@@ -3155,6 +3660,136 @@ async function setSceneFiles(s, files) {
 }
 async function btnBusy(btn, fn) { const html = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<span class="hint" style="color:inherit">Đang xử lý…</span>'; try { return await fn(); } catch (e) { toast(e.message, 'err', 6500); } finally { btn.disabled = false; btn.innerHTML = html; } }
 
+// ================= LOCAL FILE TOOLS (⋯ menu) =================
+function openLocalMenu(l) {
+  const ai = MU.ready(), aiHint = ai ? '' : `<p class="hint">Công cụ AI cần khóa Muapi và chạy app trên Worker (tab Cài đặt API).</p>`;
+  const vid = l.kind === 'video';
+  const m = modal(`<h3>${esc(l.name || 'Tệp')}</h3>
+    <p class="hint">${vid ? `Video ${fmtT(l.dur)}${l.tout ? ` · đang dùng đoạn ${fmtT(l.tin)}–${fmtT(l.tout)}` : ''}` : `Ảnh ${l.w}×${l.h}`}</p>
+    <div class="grid g2" style="margin-top:12px">
+      ${vid ? `<div class="f"><label for="lmN">Số đoạn</label><select id="lmN">${[2, 3, 4, 5, 6, 8].map(n => `<option${n === 3 ? ' selected' : ''}>${n}</option>`).join('')}</select></div><div></div>
+      <button class="btn" data-lm="clip" ${ai ? '' : 'disabled'}><svg class="i"><use href="#i-spark"/></svg>Cắt đoạn hay bằng AI</button>
+      <button class="btn" data-lm="split">Chia đều (miễn phí, trên máy)</button>`
+      : `<button class="btn" data-lm="up" ${ai ? '' : 'disabled'}><svg class="i"><use href="#i-spark"/></svg>Làm nét 4K bằng AI</button>
+      <button class="btn" data-lm="ref">Dùng làm nhân vật tham chiếu</button>
+      <button class="btn" data-lm="avatar">Dùng làm ảnh người dẫn AI</button>`}
+    </div>${aiHint}<p class="hint" id="lmNote" style="margin-top:10px"></p>`);
+  const note = t => { const n = m.querySelector('#lmNote'); if (n) n.textContent = t; };
+  m.addEventListener('click', async e => {
+    const b = e.target.closest('[data-lm]'); if (!b) return; const act = b.dataset.lm;
+    m.querySelectorAll('[data-lm]').forEach(x => x.disabled = true); RUN.cancel = false;
+    try {
+      if (act === 'split') { const n = +m.querySelector('#lmN').value; await splitLocal(l, n); m.remove(); toast(`Đã chia thành ${n} đoạn`, 'ok'); }
+      if (act === 'clip') { const n = +m.querySelector('#lmN').value; const files = await muClip(l.blob, l.name, n, note); note('Đang thêm các đoạn…'); await handleLocalFiles(files); m.remove(); toast(`AI đã cắt ${files.length} đoạn hay`, 'ok'); }
+      if (act === 'up') {
+        const big = await muUpscale(l.blob, l.name, note); const i = LOCAL.indexOf(l);
+        const nm = await materialize({ id: 'lc' + uid(), kind: 'image', blob: new File([big], l.name.replace(/\.\w+$/, '') + '-4k.' + ((big.type.split('/')[1] || 'png').replace('jpeg', 'jpg')), { type: big.type }), name: l.name.replace(/\.\w+$/, '') + ' (4K)', size: big.size, src: 'Tệp của bạn', credit: '', local: true });
+        delete nm.bmp; if (i >= 0) { if (l.assetId) ASSETS.del(l.assetId).catch(() => { }); LOCAL[i] = nm; persistLocal(nm); saveLocalOrder(); }
+        localChanged(); m.remove(); toast('Đã làm nét ảnh', 'ok');
+      }
+      if (act === 'ref') { await addRefs([l.blob]); m.remove(); }
+      if (act === 'avatar') { await setAvatar(l.blob, l.name); S.avatarOn = true; saveSettings(); syncUIFromS(); m.remove(); toast('Đã đặt ảnh người dẫn AI', 'ok'); }
+    } catch (er) { note(er.message); toast(er.message, 'err', 8000); m.querySelectorAll('[data-lm]').forEach(x => x.disabled = false); }
+  });
+}
+async function splitLocal(l, n) {
+  const i = LOCAL.indexOf(l); if (i < 0) return;
+  const t0 = l.tin || 0, t1 = l.tout || l.dur, step = (t1 - t0) / n, parts = [];
+  for (let k = 0; k < n; k++) {
+    const p = { ...l, id: 'lc' + uid(), tin: t0 + step * k, tout: t0 + step * (k + 1), name: `${l.name} · đoạn ${k + 1}`, thumb: '', poster: '', assetId: null, srcAssetId: l.srcAssetId || l.assetId || null };
+    try { const v = await loadVideoEl(p.url); await seekVideo(v, Math.min(p.tin + 0.3, p.tout)); p.thumb = p.poster = await posterOf(v); releaseVideo(v); } catch { }
+    parts.push(p);
+  }
+  if (l.assetId) { const rec = await ASSETS.get(l.assetId).catch(() => null); if (rec) { rec.kind = 'upload-src'; await ASSETS.put(rec); } }
+  LOCAL.splice(i, 1, ...parts);
+  if (S.rememberLocal) for (const p of parts) await persistLocal(p);
+  saveLocalOrder(); localChanged();
+}
+// ---------- remember the user's files between visits ----------
+async function persistLocal(l) {
+  if (!S.rememberLocal || l.assetId) return;
+  try {
+    if (l.srcAssetId) { const r = await ASSETS.put({ kind: 'upload', name: l.name, blob: null, meta: { srcId: l.srcAssetId, tin: l.tin, tout: l.tout, kind: l.kind, order: LOCAL.indexOf(l) } }); l.assetId = r.id; return; }
+    if (!l.blob) return;
+    if (l.blob.size > 400e6) { toast(`“${l.name}” lớn hơn 400 MB nên không được nhớ`, 'info'); return; }
+    const r = await ASSETS.put({ kind: 'upload', name: l.name, blob: l.blob, meta: { kind: l.kind, order: LOCAL.indexOf(l) } }); l.assetId = r.id;
+  } catch (e) { console.warn('persist', e); }
+}
+async function persistAllLocal() { for (const l of LOCAL) await persistLocal(l); saveLocalOrder(); }
+async function forgetStoredLocal() { try { await ASSETS.clearKinds(['upload', 'upload-src']); } catch { } LOCAL.forEach(l => { l.assetId = null; }); }
+let orderT = 0;
+function saveLocalOrder() {
+  clearTimeout(orderT); orderT = setTimeout(async () => {
+    for (const [i, l] of LOCAL.entries()) { if (!l.assetId) continue; const r = await ASSETS.get(l.assetId).catch(() => null); if (r && r.meta?.order !== i) { r.meta = { ...r.meta, order: i }; await ASSETS.put(r).catch(() => { }); } }
+  }, 300);
+}
+async function restoreLocal() {
+  if (!S.rememberLocal) return;
+  let recs = []; try { recs = (await ASSETS.list('upload')).sort((a, b) => (a.meta?.order ?? 0) - (b.meta?.order ?? 0)); } catch { return; }
+  if (!recs.length) return;
+  const srcCache = {};
+  for (const r of recs) {
+    try {
+      let blob = r.blob, srcId = null;
+      if (!blob && r.meta?.srcId) { srcId = r.meta.srcId; blob = srcCache[srcId] || (srcCache[srcId] = (await ASSETS.get(srcId))?.blob); }
+      if (!blob) { await ASSETS.del(r.id); continue; }
+      const m = { id: 'lc' + uid(), kind: r.meta?.kind || fileKind(blob) || 'image', blob, name: r.name, size: blob.size, src: 'Tệp của bạn', credit: '', local: true, assetId: r.id, srcAssetId: srcId, tin: r.meta?.tin, tout: r.meta?.tout };
+      if (srcId) { const sib = LOCAL.find(x => x.srcAssetId === srcId); if (sib) m.url = sib.url; }
+      await materialize(m);
+      if (m.kind === 'video' && m.tin != null && m.el) { await seekVideo(m.el, Math.min(m.tin + 0.3, m.tout || m.dur)); m.thumb = m.poster = await posterOf(m.el); }
+      releaseVideo(m.el); delete m.el; delete m.bmp; LOCAL.push(m);
+    } catch (e) { console.warn('restore', e); }
+  }
+  if (LOCAL.length) { renderLocal(); toast(`Đã mở lại ${LOCAL.length} tệp của bạn`, 'info', 2500); }
+}
+// ---------- reference character / product images ----------
+function renderRefs() {
+  $('#refThumbs').innerHTML = REFS.map((r, i) => `<div class="lt" data-ref="${i}"><img src="${esc(r.thumb)}" alt=""><span class="no">${i + 1}</span><button data-rm aria-label="Bỏ ảnh tham chiếu"><svg class="i"><use href="#i-x"/></svg></button></div>`).join('');
+  $('#dropRefs b').textContent = REFS.length ? `${REFS.length} ảnh tham chiếu — mọi ảnh AI giữ đúng nhân vật này` : 'Thả 1–4 ảnh của nhân vật hoặc sản phẩm';
+}
+async function addRefs(files) {
+  for (const f of files) {
+    if (REFS.length >= 4) { toast('Tối đa 4 ảnh tham chiếu', 'warn'); break; }
+    if (fileKind(f) !== 'image') continue;
+    try { const img = await loadImg(URL.createObjectURL(f)); let blob = f; const small = await shrinkImage(img, 1600); if (small) blob = small; const r = { id: 'rf' + uid(), blob, name: f.name || 'ref.jpg', thumb: await posterOf(img, 160) }; REFS.push(r); if (S.rememberLocal) ASSETS.put({ kind: 'ref', name: r.name, blob, meta: { rid: r.id, thumb: r.thumb } }).then(x => r.assetId = x.id).catch(() => { }); }
+    catch (e) { toast('Ảnh tham chiếu lỗi: ' + e.message, 'err'); }
+  }
+  renderRefs(); PJ.scenes.forEach(s => { if (s.mediaSig !== 'manual') s.mediaSig = ''; });
+  if (REFS.length) toast('Đã thêm ảnh tham chiếu nhân vật/sản phẩm', 'ok');
+}
+// ---------- AI presenter portrait ----------
+async function setAvatar(file, name) {
+  const img = await loadImg(URL.createObjectURL(file)); let blob = file; const small = await shrinkImage(img, 1280); if (small) blob = small;
+  AVATAR = { id: 'av' + uid(), blob, name: name || file.name || 'avatar.jpg', thumb: await posterOf(img, 240) };
+  $('#avatarImg').src = AVATAR.thumb; $('#avatarImg').classList.remove('hide'); $('#avatarTxt').classList.add('hide'); $('#avatarPick').classList.add('has');
+  if (S.rememberLocal) { try { await ASSETS.clearKinds(['avatar']); await ASSETS.put({ kind: 'avatar', name: AVATAR.name, blob, meta: { aid: AVATAR.id, thumb: AVATAR.thumb } }); } catch { } }
+  PJ.presenter = null;
+}
+async function restoreRefsAvatar() {
+  try {
+    for (const r of await ASSETS.list('ref')) REFS.push({ id: r.meta?.rid || r.id, blob: r.blob, name: r.name, thumb: r.meta?.thumb || '', assetId: r.id });
+    if (REFS.length) renderRefs();
+    const [a] = await ASSETS.list('avatar');
+    if (a) { AVATAR = { id: a.meta?.aid || a.id, blob: a.blob, name: a.name, thumb: a.meta?.thumb || '' }; $('#avatarImg').src = AVATAR.thumb; $('#avatarImg').classList.remove('hide'); $('#avatarTxt').classList.add('hide'); $('#avatarPick').classList.add('has'); }
+  } catch { }
+}
+// ---------- marketing variants (one product → several angles) ----------
+async function actMarketing() {
+  const product = $('#mkProduct').value.trim(), points = $('#mkPoints').value.trim(), audience = $('#mkAudience').value.trim(), n = +$('#mkCount').value;
+  if (!product) throw new Error('Nhập tên sản phẩm/dịch vụ');
+  const sys = `You write short-video ad scripts (TikTok/Reels). Create ${n} variants for ONE product, each with a clearly different angle, chosen from: pain point → solution, benefit-first, curiosity hook, everyday scenario, quick how-to/demo, myth vs fact, limited-offer urgency, old way vs new way.
+Rules: 60-110 spoken words each, strong hook in the first sentence, end with a call to action, plain spoken text (no labels, no emojis, no hashtags). Use ONLY the facts given about the product; never invent reviews, testimonials, statistics, awards or prices.
+Language: ${langName(S.language)}. Return ONLY JSON: [{"angle":"...","script":"..."}]`;
+  const out = await llmChat([{ role: 'system', content: sys }, { role: 'user', content: `Product: ${product}\nKey facts: ${points || '(none given)'}\nAudience: ${audience || 'general'}` }], { temperature: 0.9 });
+  let arr = parseJSONLoose(out); if (!Array.isArray(arr)) arr = arr.variants || [];
+  arr = arr.filter(x => x && x.script).slice(0, n);
+  if (!arr.length) throw new Error('AI không trả biến thể nào, thử lại nhé');
+  BATCH.tasks = arr.map(v => ({ topic: `${product} — ${String(v.angle || '').slice(0, 60)}`, script: cleanScript(v.script), style: 'marketing' }));
+  BATCH.fromFile = true; $('#batchTopics').value = BATCH.tasks.map(t => t.topic).join('\n'); renderBatch();
+  toast(`Đã viết ${arr.length} biến thể — bắt đầu xuất`, 'ok');
+  actBatch();
+}
+
 // ================= INIT & EVENTS =================
 fillSelects();
 bindSettings();
@@ -3162,7 +3797,7 @@ R.init($('#cv'));
 setScreenAspect();
 $('#topic').value = S.topic || '';
 fillVoices(); updateChips(); updateSummaries(); renderScenes(); renderLocal();
-['musicMode', 'subPos', 'llmProvider'].forEach(onSetting);
+['musicMode', 'subPos', 'llmProvider', 'source', 'avatarOn', 'avatarModel'].forEach(onSetting);
 $('#subjectMode').disabled = !S.subjectFx;
 refreshHistory();
 detectWorker().then(async ok => {
@@ -3208,6 +3843,28 @@ $('#btnTerms').onclick = () => btnBusy($('#btnTerms'), async () => {
 
 // local media
 bindLocalPicker();
+bindLibrary();
+// AI studio: reference images, presenter portrait, marketing, Muapi key test
+const openRefs = () => $('#fileRefs').click();
+$('#dropRefs').addEventListener('click', openRefs);
+$('#dropRefs').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openRefs(); } });
+$('#fileRefs').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; addRefs(f); });
+$('#refThumbs').addEventListener('click', e => { const t = e.target.closest('[data-ref]'); if (!t || !e.target.closest('[data-rm]')) return; const [r] = REFS.splice(+t.dataset.ref, 1); if (r?.assetId) ASSETS.del(r.assetId).catch(() => { }); renderRefs(); PJ.scenes.forEach(s => { if (s.mediaSig !== 'manual') s.mediaSig = ''; }); });
+const openAvatar = () => $('#fileAvatar').click();
+$('#avatarPick').addEventListener('click', openAvatar);
+$('#avatarPick').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openAvatar(); } });
+$('#fileAvatar').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { await setAvatar(f); if (!S.avatarOn) { S.avatarOn = true; saveSettings(); syncUIFromS(); } toast('Đã đặt ảnh người dẫn AI', 'ok'); } catch (er) { toast(er.message, 'err'); } });
+$('#mkCount').addEventListener('input', () => { $('#mkCountOut').textContent = $('#mkCount').value; });
+$('#btnMarketing').onclick = () => btnBusy($('#btnMarketing'), actMarketing);
+$('#btnTestMuapi').onclick = () => btnBusy($('#btnTestMuapi'), async () => {
+  await detectWorker(); updateChips();
+  const j = await MU.balance();
+  const bal = j.balance ?? j.credits ?? j.data?.balance ?? j.amount;
+  $('#muapiNote').textContent = `✓ Khóa hợp lệ${bal !== undefined ? ` · số dư: ${typeof bal === 'number' ? bal.toLocaleString('vi-VN') : bal}` : ''}`;
+  renderScenes(); updateChips();
+});
+restoreLocal().then(() => updateChips());
+restoreRefsAvatar();
 
 // voice
 dropZone($('#dropVoice'), $('#fileVoice'), async ([f]) => {
@@ -3336,7 +3993,7 @@ window.addEventListener('beforeunload', e => { if (RUN.busy) { e.preventDefault(
 // first still frame placeholder
 (function idle() { const c = R.ctx, W = R.cv.width, H = R.cv.height; drawProc(c, W, H, 2, 1); })();
 // handle for power users / debugging from the console
-window.XVA = { get S() { return S; }, get project() { return PJ; }, get last() { return LAST; }, get local() { return LOCAL; }, localAssignment, R, DB, version: '1.2.0' };
+window.XVA = { get S() { return S; }, get project() { return PJ; }, get last() { return LAST; }, get local() { return LOCAL; }, localAssignment, R, DB, version: '1.3.0' };
 
 </script>
 </body>
